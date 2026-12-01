@@ -1,0 +1,11 @@
+Your task is to summarize the earnings conference call below for an investor who will not read the full transcript.
+
+Be mindful to keep every fact that matters for the company's value: reported results, guidance and any change to it, major announcements, and the main questions and answers with analysts. Leave out greetings, safe-harbor statements and repetition. Do not add facts that are not in the call, and do not predict the stock's reaction.
+
+The typical steps are:
+1. Read the prepared remarks and note the results, guidance and announcements.
+2. Read the question-and-answer session and note what analysts focused on and how management answered.
+3. Write a summary of about 300 words in plain prose.
+
+Earnings call transcript:
+

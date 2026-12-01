@@ -29,6 +29,29 @@ def task_config():
     }
 
 
+def task_predictions():
+    """Rebuild the prediction tables from the committed frozen logs (no API calls).
+
+    The logs in data_manual/predictions/ are file dependencies, so committing a
+    new log reruns this task. New predictions are made only by hand with
+    `python src/predict_llm.py --run ...` (see that file's docstring).
+    """
+    return {
+        "actions": ["python ./src/predict_llm.py"],
+        "file_dep": [
+            "./src/predict_llm.py",
+            "./src/llm_client.py",
+            *Path("./data_manual/predictions").glob("*/*.csv"),
+        ],
+        "targets": [
+            DATA_DIR / "predictions.parquet",
+            DATA_DIR / "summary_lengths.parquet",
+        ],
+        "task_dep": ["config"],
+        "clean": True,
+    }
+
+
 def task_run_pytest():
     """Run the test suite and save results to OUTPUT_DIR."""
     test_output = OUTPUT_DIR / "pytest_results.xml"

@@ -1,6 +1,281 @@
 """Generate timestamped language-model predictions from transcripts or summaries.
 
-Older, cheaper models only (Gemini 2.5 Flash-Lite, GPT-5 nano); logs model id,
-prompt, temperature and timestamp with every prediction.
-Placeholder: to be implemented in its own pull request.
+Systems (one log file per season and system):
+
+* ``{model}_full``: the model reads the full transcript and returns a scalar
+  prediction of the event-day market-adjusted return (Table 2).
+* ``{model}_summary``: the model first summarizes the transcript, then predicts
+  from its own summary (Table 3; the paper's Table 3 also has each model
+  summarize for itself).
+
+Frozen prediction log
+---------------------
+Model output is random and costs money, and a reader may not have our API keys.
+Every call appends one row to a CSV in ``data_manual/predictions/<season>/``
+holding the prediction and its metadata (model id and version, prompt id and
+SHA-256, temperature, tokens, cost, UTC request and reply times), but never the
+transcript or summary text, which is copyrighted. The logs are committed. For
+the live season, the commit time of a log is our proof that a prediction came
+before the return.
+
+By default this script makes no API calls: it rebuilds the tidy tables from the
+committed logs. API calls happen only with ``--run``:
+
+    python src/predict_llm.py                                    # rebuild tables
+    python src/predict_llm.py --run --season 2025Q4 --system gemini_full --limit 20
+
+Inputs (built by Part 2): ``DATA_DIR/clean_events.parquet`` (``event_id``,
+``transcript_id``, ``season``, ``event_date``) and ``DATA_DIR/ciq_transcripts.parquet``
+(``transcript_id``, ``text``). Outputs: ``DATA_DIR/predictions.parquet`` and
+``DATA_DIR/summary_lengths.parquet``.
 """
+
+import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, time
+from zoneinfo import ZoneInfo
+
+import pandas as pd
+
+import llm_client
+from settings import MARKET_OPEN_ET, config
+
+DATA_DIR = config("DATA_DIR")
+MANUAL_DATA_DIR = config("MANUAL_DATA_DIR")
+LOG_DIR = MANUAL_DATA_DIR / "predictions"
+SUMMARY_DIR = DATA_DIR / "summaries"  # summary text: git-ignored, never committed
+
+PREDICT_PROMPT = "predict_v1"
+SUMMARIZE_PROMPT = "summarize_v1"
+SYSTEMS = [f"{m}_{kind}" for m in llm_client.MODELS for kind in ("full", "summary")]
+SEASONS = ["2025Q4", "2026Q4"]
+FLUSH_EVERY = 25  # rows; bounds what a crash can lose
+ET = ZoneInfo("America/New_York")
+
+
+# ---------------------------------------------------------------------------
+# Small pure helpers (unit tested in CI)
+# ---------------------------------------------------------------------------
+def build_prompt(prompt_text, document_kind, document):
+    """Fill the frozen prompt with the document kind and append the document text.
+
+    ``str.replace`` rather than ``str.format`` because the prompt contains a
+    literal JSON object with braces.
+    """
+    return prompt_text.replace("{document}", document_kind) + document
+
+
+def word_count(text):
+    """Number of whitespace-separated words, used for the summary compression ratio."""
+    return len(text.split())
+
+
+def event_day_open_utc(event_date):
+    """UTC time of the 9:30 ET open on the event date (handles daylight saving)."""
+    h, m = map(int, MARKET_OPEN_ET.split(":"))
+    local = datetime.combine(pd.Timestamp(event_date).date(), time(h, m), tzinfo=ET)
+    return pd.Timestamp(local).tz_convert("UTC")
+
+
+def returned_before_open(returned_at_utc, event_date):
+    """True if a prediction came back before the open of its event day."""
+    return pd.Timestamp(returned_at_utc) < event_day_open_utc(event_date)
+
+
+def log_row(event_id, system, prompt_id, input_type, response, prediction=None):
+    """One frozen-log row: the prediction and its metadata, never the text."""
+    return {
+        "event_id": event_id,
+        "system": system,
+        "model_id": response.model_id,
+        "model_version": response.model_version,
+        "prompt_id": prompt_id,
+        "prompt_sha256": llm_client.prompt_sha256(prompt_id),
+        "temperature": response.temperature,
+        "input_type": input_type,
+        "input_tokens": response.input_tokens,
+        "output_tokens": response.output_tokens,
+        "cost_usd": response.cost_usd,
+        "requested_at_utc": response.requested_at_utc.isoformat(),
+        "returned_at_utc": response.returned_at_utc.isoformat(),
+        "prediction": prediction,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Loading inputs and logs
+# ---------------------------------------------------------------------------
+def load_events_with_text(season):
+    """Events for one season joined to their transcript text."""
+    events = pd.read_parquet(DATA_DIR / "clean_events.parquet")
+    events = events[events["season"] == season]
+    text = pd.read_parquet(
+        DATA_DIR / "ciq_transcripts.parquet", columns=["transcript_id", "text"]
+    )
+    return events.merge(text, on="transcript_id", how="inner")[["event_id", "text"]]
+
+
+def log_path(season, name):
+    """Path of one frozen log, e.g. ``data_manual/predictions/2025Q4/gemini_full.csv``."""
+    return LOG_DIR / season / f"{name}.csv"
+
+
+def load_log(path):
+    """Read a frozen log, or an empty frame if it does not exist yet."""
+    return pd.read_csv(path) if path.exists() else pd.DataFrame()
+
+
+def append_rows(path, rows):
+    """Append rows to a frozen log, writing the header only for a new file."""
+    if not rows:
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(rows).to_csv(path, mode="a", header=not path.exists(), index=False)
+
+
+# ---------------------------------------------------------------------------
+# API runs (only with --run)
+# ---------------------------------------------------------------------------
+def _run_parallel(tasks, worker, path, workers):
+    """Run ``worker`` over ``tasks`` in threads, flushing finished rows to ``path``."""
+    rows, done = [], 0
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = [pool.submit(worker, *t) for t in tasks]
+        for future in as_completed(futures):
+            rows.append(future.result())
+            done += 1
+            if len(rows) >= FLUSH_EVERY:
+                append_rows(path, rows)
+                rows = []
+                print(f"  {done}/{len(tasks)} done")
+    append_rows(path, rows)
+
+
+def summarize(season, model, events, workers):
+    """Summarize each transcript with ``model``; save text locally and lengths to the log."""
+    path = log_path(season, f"{model}_summaries")
+    have = set(load_log(path).get("event_id", []))
+    todo = events[~events["event_id"].isin(have)]
+    prompt = llm_client.load_prompt(SUMMARIZE_PROMPT)
+    SUMMARY_DIR.mkdir(parents=True, exist_ok=True)
+    text_path = SUMMARY_DIR / f"{season}_{model}.parquet"
+    texts = (
+        pd.read_parquet(text_path)
+        if text_path.exists()
+        else pd.DataFrame(columns=["event_id", "summary"])
+    )
+
+    new_texts = []
+
+    def worker(event_id, transcript):
+        r = llm_client.call_llm(model, build_prompt(prompt, "transcript", transcript))
+        new_texts.append({"event_id": event_id, "summary": r.text})
+        row = log_row(
+            event_id, f"{model}_summaries", SUMMARIZE_PROMPT, "full_transcript", r
+        )
+        row.update(
+            transcript_words=word_count(transcript), summary_words=word_count(r.text)
+        )
+        return row
+
+    print(f"{season} {model} summaries: {len(todo)} to do, {len(have)} already logged")
+    try:
+        _run_parallel(
+            list(todo.itertuples(index=False, name=None)), worker, path, workers
+        )
+    finally:
+        pd.concat([texts, pd.DataFrame(new_texts)]).to_parquet(text_path, index=False)
+
+
+def predict(season, system, limit=None, workers=8):
+    """Run one system over a season's events, skipping events already in its log."""
+    model, kind = system.rsplit("_", 1)
+    events = load_events_with_text(season).sort_values("event_id")
+    if limit:
+        events = events.head(limit)
+    if kind == "summary":
+        summarize(season, model, events, workers)
+        summaries = pd.read_parquet(SUMMARY_DIR / f"{season}_{model}.parquet")
+        events = (
+            events[["event_id"]]
+            .merge(summaries, on="event_id")
+            .rename(columns={"summary": "text"})
+        )
+
+    path = log_path(season, system)
+    have = set(load_log(path).get("event_id", []))
+    todo = events[~events["event_id"].isin(have)]
+    prompt = llm_client.load_prompt(PREDICT_PROMPT)
+    document_kind = "transcript" if kind == "full" else "summary"
+    input_type = "full_transcript" if kind == "full" else "own_summary"
+
+    def worker(event_id, text):
+        r = llm_client.call_llm(
+            model, build_prompt(prompt, document_kind, text), json_output=True
+        )
+        return log_row(
+            event_id,
+            system,
+            PREDICT_PROMPT,
+            input_type,
+            r,
+            llm_client.parse_prediction(r.text),
+        )
+
+    print(f"{season} {system}: {len(todo)} to do, {len(have)} already logged")
+    _run_parallel(list(todo.itertuples(index=False, name=None)), worker, path, workers)
+
+
+# ---------------------------------------------------------------------------
+# Tidy tables from the committed logs (default; no API calls)
+# ---------------------------------------------------------------------------
+def build_tables():
+    """Combine the frozen logs into ``predictions.parquet`` and ``summary_lengths.parquet``."""
+    preds, lengths = [], []
+    for season in SEASONS:
+        for system in SYSTEMS:
+            df = load_log(log_path(season, system))
+            if not df.empty:
+                preds.append(df.assign(season=season))
+        for model in llm_client.MODELS:
+            df = load_log(log_path(season, f"{model}_summaries"))
+            if not df.empty:
+                lengths.append(df.assign(season=season, model=model))
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    pred_cols = ["season", "event_id", "system", "model_id", "model_version", "prompt_id",
+                 "prompt_sha256", "temperature", "input_type", "input_tokens", "output_tokens",
+                 "cost_usd", "requested_at_utc", "returned_at_utc", "prediction"]  # fmt: skip
+    len_cols = ["season", "event_id", "model", "transcript_words", "summary_words",
+                "input_tokens", "output_tokens", "cost_usd"]  # fmt: skip
+    predictions = pd.concat(preds) if preds else pd.DataFrame(columns=pred_cols)
+    summary_lengths = pd.concat(lengths) if lengths else pd.DataFrame(columns=len_cols)
+    predictions[pred_cols].to_parquet(DATA_DIR / "predictions.parquet", index=False)
+    summary_lengths[len_cols].to_parquet(
+        DATA_DIR / "summary_lengths.parquet", index=False
+    )
+    print(
+        f"predictions: {len(predictions)} rows; summary lengths: {len(summary_lengths)} rows"
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument(
+        "--run", action="store_true", help="call the APIs (costs money)"
+    )
+    parser.add_argument("--season", choices=SEASONS)
+    parser.add_argument("--system", choices=SYSTEMS)
+    parser.add_argument(
+        "--limit", type=int, help="only the first N events (for trial runs)"
+    )
+    parser.add_argument("--workers", type=int, default=8)
+    args, _ = parser.parse_known_args()  # settings.py also reads --ALL_CAPS options
+    if args.run:
+        if not (args.season and args.system):
+            parser.error("--run needs --season and --system")
+        predict(args.season, args.system, args.limit, args.workers)
+    build_tables()
+
+
+if __name__ == "__main__":
+    main()
