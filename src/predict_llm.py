@@ -23,6 +23,13 @@ committed logs. API calls happen only with ``--run``:
 
     python src/predict_llm.py                                    # rebuild tables
     python src/predict_llm.py --run --season 2025Q4 --system gemini_full --limit 20
+    python src/predict_llm.py --run --live --season 2026Q4 --system gemini_full
+
+Live mode (the update) writes to ``data_manual/predictions/<season>_live/`` and
+only scores events whose event-day open is still in the future, so every row in
+a live log is a genuine out-of-sample prediction. A validation test checks that
+each one came back before the open; committing the log right after the run
+timestamps it in Git history.
 
 Inputs (built by Part 2): ``DATA_DIR/clean_events.parquet`` (``event_id``,
 ``transcript_id``, ``season``, ``event_date``) and ``DATA_DIR/ciq_transcripts.parquet``
@@ -112,12 +119,24 @@ def load_events_with_text(season):
     text = pd.read_parquet(
         DATA_DIR / "ciq_transcripts.parquet", columns=["transcript_id", "text"]
     )
-    return events.merge(text, on="transcript_id", how="inner")[["event_id", "text"]]
+    merged = events.merge(text, on="transcript_id", how="inner")
+    return merged[["event_id", "event_date", "text"]]
 
 
-def log_path(season, name):
+def log_path(season, name, live=False):
     """Path of one frozen log, e.g. ``data_manual/predictions/2025Q4/gemini_full.csv``."""
-    return LOG_DIR / season / f"{name}.csv"
+    return LOG_DIR / (f"{season}_live" if live else season) / f"{name}.csv"
+
+
+def summary_text_path(season, model, live=False):
+    """Local (git-ignored) file holding one model's summary text for a season."""
+    return SUMMARY_DIR / f"{season}{'_live' if live else ''}_{model}.parquet"
+
+
+def still_before_open(events, now=None):
+    """Keep only events whose event-day open has not happened yet (live mode)."""
+    now = pd.Timestamp(now or pd.Timestamp.now(tz="UTC"))
+    return events[events["event_date"].map(event_day_open_utc) > now]
 
 
 def load_log(path):
@@ -151,14 +170,14 @@ def _run_parallel(tasks, worker, path, workers):
     append_rows(path, rows)
 
 
-def summarize(season, model, events, workers):
+def summarize(season, model, events, workers, live=False):
     """Summarize each transcript with ``model``; save text locally and lengths to the log."""
-    path = log_path(season, f"{model}_summaries")
+    path = log_path(season, f"{model}_summaries", live)
     have = set(load_log(path).get("event_id", []))
     todo = events[~events["event_id"].isin(have)]
     prompt = llm_client.load_prompt(SUMMARIZE_PROMPT)
     SUMMARY_DIR.mkdir(parents=True, exist_ok=True)
-    text_path = SUMMARY_DIR / f"{season}_{model}.parquet"
+    text_path = summary_text_path(season, model, live)
     texts = (
         pd.read_parquet(text_path)
         if text_path.exists()
@@ -184,25 +203,31 @@ def summarize(season, model, events, workers):
             list(todo.itertuples(index=False, name=None)), worker, path, workers
         )
     finally:
-        pd.concat([texts, pd.DataFrame(new_texts)]).to_parquet(text_path, index=False)
+        all_texts = pd.concat([texts, pd.DataFrame(new_texts)])
+        all_texts.drop_duplicates("event_id", keep="last").to_parquet(
+            text_path, index=False
+        )
 
 
-def predict(season, system, limit=None, workers=8):
+def predict(season, system, limit=None, workers=8, live=False):
     """Run one system over a season's events, skipping events already in its log."""
     model, kind = system.rsplit("_", 1)
     events = load_events_with_text(season).sort_values("event_id")
+    if live:
+        events = still_before_open(events)
+    events = events[["event_id", "text"]]
     if limit:
         events = events.head(limit)
     if kind == "summary":
-        summarize(season, model, events, workers)
-        summaries = pd.read_parquet(SUMMARY_DIR / f"{season}_{model}.parquet")
+        summarize(season, model, events, workers, live)
+        summaries = pd.read_parquet(summary_text_path(season, model, live))
         events = (
             events[["event_id"]]
             .merge(summaries, on="event_id")
             .rename(columns={"summary": "text"})
         )
 
-    path = log_path(season, system)
+    path = log_path(season, system, live)
     have = set(load_log(path).get("event_id", []))
     todo = events[~events["event_id"].isin(have)]
     prompt = llm_client.load_prompt(PREDICT_PROMPT)
@@ -233,19 +258,20 @@ def build_tables():
     """Combine the frozen logs into ``predictions.parquet`` and ``summary_lengths.parquet``."""
     preds, lengths = [], []
     for season in SEASONS:
-        for system in SYSTEMS:
-            df = load_log(log_path(season, system))
-            if not df.empty:
-                preds.append(df.assign(season=season))
-        for model in llm_client.MODELS:
-            df = load_log(log_path(season, f"{model}_summaries"))
-            if not df.empty:
-                lengths.append(df.assign(season=season, model=model))
+        for live in (False, True):
+            for system in SYSTEMS:
+                df = load_log(log_path(season, system, live))
+                if not df.empty:
+                    preds.append(df.assign(season=season, live=live))
+            for model in llm_client.MODELS:
+                df = load_log(log_path(season, f"{model}_summaries", live))
+                if not df.empty:
+                    lengths.append(df.assign(season=season, live=live, model=model))
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    pred_cols = ["season", "event_id", "system", "model_id", "model_version", "prompt_id",
+    pred_cols = ["season", "live", "event_id", "system", "model_id", "model_version", "prompt_id",
                  "prompt_sha256", "temperature", "input_type", "input_tokens", "output_tokens",
                  "cost_usd", "requested_at_utc", "returned_at_utc", "prediction"]  # fmt: skip
-    len_cols = ["season", "event_id", "model", "transcript_words", "summary_words",
+    len_cols = ["season", "live", "event_id", "model", "transcript_words", "summary_words",
                 "input_tokens", "output_tokens", "cost_usd"]  # fmt: skip
     predictions = pd.concat(preds) if preds else pd.DataFrame(columns=pred_cols)
     summary_lengths = pd.concat(lengths) if lengths else pd.DataFrame(columns=len_cols)
@@ -269,11 +295,14 @@ def main():
         "--limit", type=int, help="only the first N events (for trial runs)"
     )
     parser.add_argument("--workers", type=int, default=8)
+    parser.add_argument(
+        "--live", action="store_true", help="live log; only events before their open"
+    )
     args, _ = parser.parse_known_args()  # settings.py also reads --ALL_CAPS options
     if args.run:
         if not (args.season and args.system):
             parser.error("--run needs --season and --system")
-        predict(args.season, args.system, args.limit, args.workers)
+        predict(args.season, args.system, args.limit, args.workers, args.live)
     build_tables()
 
 

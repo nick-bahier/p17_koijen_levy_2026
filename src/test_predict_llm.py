@@ -99,3 +99,39 @@ def test_build_tables_from_empty_logs(tmp_path, monkeypatch):
     monkeypatch.setattr(predict_llm, "DATA_DIR", tmp_path / "data")
     predict_llm.build_tables()
     assert pd.read_parquet(tmp_path / "data" / "predictions.parquet").empty
+
+
+def test_live_mode_keeps_only_events_before_their_open():
+    # A live log must never contain an event whose return had started to form.
+    events = pd.DataFrame(
+        {"event_id": ["past", "today", "future"],
+         "event_date": ["2026-12-01", "2026-12-02", "2026-12-03"]}
+    )  # fmt: skip
+    now = pd.Timestamp("2026-12-02 14:00", tz="UTC")  # 9:00 ET, before the open
+    kept = predict_llm.still_before_open(events, now)
+    assert list(kept["event_id"]) == ["today", "future"]
+
+
+@pytest.mark.wrds
+def test_every_live_prediction_returned_before_open():
+    # Validation for the update: the brief requires each live prediction to be
+    # logged before the return is realized, i.e. before the event-day open.
+    preds_path = predict_llm.DATA_DIR / "predictions.parquet"
+    events_path = predict_llm.DATA_DIR / "clean_events.parquet"
+    if not (preds_path.exists() and events_path.exists()):
+        pytest.skip("predictions or clean_events not built yet; run `doit` first")
+    live = pd.read_parquet(preds_path).query("live == True")
+    if live.empty:
+        pytest.skip("no live predictions logged yet")
+    events = pd.read_parquet(events_path, columns=["event_id", "event_date"])
+    live = live.merge(events, on="event_id", how="left")
+    assert live["event_date"].notna().all(), "live prediction for an unknown event"
+    late = live[
+        ~live.apply(
+            lambda r: predict_llm.returned_before_open(
+                r["returned_at_utc"], r["event_date"]
+            ),
+            axis=1,
+        )
+    ]
+    assert late.empty, f"{len(late)} live predictions returned after the open"
