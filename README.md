@@ -1,0 +1,126 @@
+P17: Koijen and Levy (2026) Replication and Extension
+=====================================================
+
+FINM 32800, Data Pipelines for Quantitative Research.
+Ujan Banerjee, Apollinaire Abi, Nicolas Bahier, Marco Sukhatme.
+
+## About this project
+
+We replicate and extend Koijen, Ralph S. J., and Bradford Levy, "Assessing the
+Benefits of Optimized Agentic AI Systems for Asset Pricing," working paper,
+2026 ([SSRN 6474601](https://ssrn.com/abstract=6474601),
+[NBER w35431](https://www.nber.org/papers/w35431), BFI WP 2026-100).
+
+The paper builds a real-time, out-of-sample benchmark: how much of the
+cross-section of one-day earnings-announcement returns can a language model
+explain from the earnings call transcript, using only information available at
+announcement time? The earnings surprise alone explains 5 percent. Off-the-shelf
+models reach 7 to 11 percent, and prompt-optimized systems approach 17 percent.
+
+- **Replication.** Calendar 2025Q4 announcements (October to December 2025),
+  1,849 events. We rebuild Table 1 (data), Table 2 (full transcripts), Table 3
+  (summaries), Table 5 (early/late split) and Table 6 (GEPA prompt
+  optimization, evaluated out of sample on the late weeks).
+- **Update.** The same pipeline, frozen, on calendar 2026Q4 announcements.
+
+## Extension
+
+This section records the extension agreed at the consultation on
+November 17, 2026. It is what the extension is graded against.
+
+1. **Overnight versus intraday returns.** The paper scores every system on the
+   close-to-close return, but most calls happen before the open or after the
+   close, so much of the reaction occurs overnight, before anyone who read the
+   transcript could trade. We split each announcement return into overnight
+   and intraday legs using CRSP open prices,
+   `1 + r_cc = (1 + r_on)(1 + r_id)`, with `r_on = P_open,t / P_close,t-1 - 1`
+   and `r_id = P_close,t / P_open,t - 1`. We rerun Tables 2, 5 and 6 on each
+   leg, plus the drift over the following five days. Calls made during trading
+   hours are reported separately. A ChartBook page tracks the overnight and
+   intraday R² through the 2026 season.
+2. **Classical sentiment comparison.** At the instructor's request we add a
+   classical, dictionary-based sentiment measure (Loughran–McDonald word
+   lists) as a third system next to the earnings surprise and the language
+   model. We compare it head to head with the paper's LLM results, on the same
+   sample and on each return leg.
+3. **Older models only.** At the instructor's request we do not run Claude
+   Opus 4.5. All language-model results use the paper's older, cheaper models
+   (Gemini 2.5 Flash-Lite and GPT-5 nano) and are compared against the paper's
+   results for those models. Tables 4 and 7, which require Opus 4.5, are not
+   replicated.
+
+**Success criteria.** The replication keeps the paper's ordering of systems
+and the complementarity of the LLM prediction with the surprise, inside the
+paper's 99 percent bootstrap intervals, with tolerances fixed before seeing
+results. Every live prediction is timestamped before the open of its event
+day. Overnight and intraday R² are each reported with a bootstrap interval.
+
+## Quick Start
+
+You need Python 3.12, a WRDS account, and a LaTeX distribution (TeX Live or
+MacTeX) on your path.
+
+1. Create and activate a virtual environment, then install the dependencies:
+   ```bash
+   python3.12 -m venv .venv
+   source .venv/bin/activate  # Windows: .venv\Scripts\activate
+   pip install -r requirements.txt
+   ```
+2. Copy `.env.example` to `.env` and fill in your WRDS username and API keys.
+   `.env` is git-ignored and must never be committed.
+3. Run the pipeline:
+   ```bash
+   doit
+   ```
+
+Run the tests on their own with `pytest`. Tests marked `wrds` are skipped when
+`WRDS_USERNAME` is not set, which is how they run in GitHub Actions.
+
+## Configuration
+
+- `.env` holds secrets and machine facts only: `WRDS_USERNAME`, `DATA_DIR`,
+  `OUTPUT_DIR`, `GEMINI_API_KEY`, `OPENAI_API_KEY`.
+- `src/settings.py` holds the analysis dates (`START_DATE`, `END_DATE` and the
+  replication and update windows) as committed constants, never read from
+  `.env`, so two people building the same commit get the same results.
+
+## Data sources
+
+| Source | WRDS library | Used for |
+|---|---|---|
+| Capital IQ transcripts | `ciq_transcripts` | Earnings call text and call times |
+| I/B/E/S | `tr_ibes` | Consensus and actual EPS |
+| CRSP daily | `crsp` | Open and close prices, returns, VTI market proxy |
+| Compustat | `comp` | SIC codes for Fama–French 12 industries |
+| Free daily price API | (none) | Live 2026 season prices, since CRSP lags |
+| Loughran–McDonald dictionary | (none) | Classical sentiment |
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `src/pull_*.py` | Data pulls, one source per file |
+| `src/clean_events.py` | Data cleaning into the tidy event dataset |
+| `src/predict_llm.py`, `src/sentiment_lm.py` | Model and sentiment scores |
+| `src/create_tables.py`, `src/create_figures.py` | Tables and figures |
+| `src/paper_values.py` | The paper's published numbers, transcribed before computing ours |
+| `src/test_*.py` | Unit and validation tests |
+| `reports/` | LaTeX report |
+| `docs_src/` | ChartBook site sources |
+| `reference/` | Assignment brief, paper, pitch and feedback, course instructions and rubric, project previews (numbered 01–05) |
+| `_data/`, `_output/` | Generated by the pipeline, git-ignored |
+
+Files that pull from an external source start with `pull_`; functions that load
+cached data from `_data` start with `load_`.
+
+## Team workflow
+
+Every change goes through a pull request reviewed by another member before it
+is merged. Each member authors at least one merged pull request and reviews at
+least one written by a teammate.
+
+## Formatting
+
+```bash
+ruff format . && ruff check --select I --fix . && ruff check --fix .
+```

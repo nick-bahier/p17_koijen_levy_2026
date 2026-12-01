@@ -1,0 +1,19 @@
+name: Python tests
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      # Tests marked `wrds` are skipped here: CI has no WRDS credentials.
+      - name: Test with pytest
+        run: pytest

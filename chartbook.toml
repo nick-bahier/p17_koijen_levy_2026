@@ -1,0 +1,17 @@
+[project]
+name = "P17 Koijen Levy 2026"
+description = "Replication and extension of Koijen and Levy (2026), Assessing the Benefits of Optimized Agentic AI Systems for Asset Pricing"
+maintainer = "Ujan Banerjee, Apollinaire Abi, Nicolas Bahier, Marco Sukhatme"
+contributors = ["Ujan Banerjee", "Apollinaire Abi", "Nicolas Bahier", "Marco Sukhatme"]
+os_compatibility = ["Windows", "Linux", "macOS"]
+requires_chartbook = ">=0.4.0"
+
+[scripts]
+build = "doit"
+
+# Register notebooks, dataframes and charts here as the pipeline produces them.
+[notebooks]
+
+[dataframes]
+
+[charts]
