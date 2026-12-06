@@ -73,6 +73,8 @@ MacTeX) on your path.
    doit
    ```
 
+To build the report alone, run `doit report`. The PDF is written to `OUTPUT_DIR/report.pdf` (default `_output/report.pdf`).
+
 Run the tests on their own with `pytest`. Tests marked `wrds` are skipped when
 `WRDS_USERNAME` is not set, which is how they run in GitHub Actions.
 

@@ -1,0 +1,31 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{parskip}
+\usepackage{booktabs,graphicx}
+
+\begin{document}
+\thispagestyle{empty}
+{\small FINM 32800 \hfill P17 / Methods draft}\par
+\bigskip
+{\LARGE\bfseries What do earnings calls tell us about stock returns?}\par
+Ujan Banerjee, Apollinaire Abi, Nicolas Bahier, and Marco Sukhatme
+
+\section*{Research question}
+Two firms can beat analysts' earnings forecasts by the same amount and see very different stock returns. Can the language in their calls explain that difference? We replicate the earnings-call analysis in Koijen and Levy (2026). Our extension asks how much of the price reaction occurs overnight and how much continues during the trading day. This distinction matters to a researcher who can read a call before the market opens but can trade only after the open.
+
+\section*{Data and timing}
+The replication sample covers announcements in the fourth quarter of 2025. Capital IQ supplies the call transcripts and timestamps. I/B/E/S supplies actual earnings per share and the analyst consensus. We measure the earnings surprise as their difference divided by the pre-announcement share price. We use CRSP prices and returns to measure the stock's reaction relative to the market, with VTI as the benchmark. Compustat industry codes describe which firms enter the sample.
+
+For a call after the close, the next trading day is the event day. We measure the overnight return from the prior close to the open and the intraday return from the open to the close. A call during market hours occurs after the opening price has been set, so we examine those calls separately. For the update, transcript availability determines when a model could first have read a call.
+
+\section*{Method}
+We rank announcement returns and earnings surprises within the quarter. On the same calls, we compare how much variation in ranked returns is explained by the surprise, a model prediction, and the two together. We compare predictions from full transcripts with predictions from summaries. To test prompt optimization, we use earlier calls to revise the instructions and freeze them before scoring later calls.
+
+As a simpler benchmark, we count positive and negative words in the Loughran--McDonald finance dictionary. Tone is the difference between the two counts divided by their sum. We score the full call, prepared remarks, and Q\&A separately. Within each comparison, we use the same events across signals and return periods and bootstrap the events to measure uncertainty in $R^2$.
+
+\smallskip
+{\small\itshape Empirical tables, figures, and conclusions are pending the combined data run.}
+\end{document}

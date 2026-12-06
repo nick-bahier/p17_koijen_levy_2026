@@ -5,6 +5,7 @@ prediction, table, report and ChartBook-site tasks are added as each module
 is implemented.
 """
 
+import subprocess
 import sys
 
 sys.path.insert(1, "./src/")
@@ -17,6 +18,23 @@ DOIT_CONFIG = {"backend": "sqlite3", "dep_file": "./.doit-db.sqlite"}
 
 DATA_DIR = config("DATA_DIR")
 OUTPUT_DIR = config("OUTPUT_DIR")
+
+
+def task_report():
+    """Compile the project report into the configured output directory."""
+    source = Path("reports/report.tex")
+    target = OUTPUT_DIR / "report.pdf"
+
+    def compile_report():
+        """Run LaTeX and stop on the first compilation error."""
+        target.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(
+            ["latexmk", "-pdf", "-halt-on-error", "-interaction=nonstopmode",
+             f"-outdir={target.parent}", str(source)],
+            check=True,
+        )
+
+    return {"file_dep": [source, ".latexmkrc"], "targets": [target], "actions": [compile_report]}
 
 
 def task_config():
@@ -34,8 +52,6 @@ def task_run_pytest():
     test_output = OUTPUT_DIR / "pytest_results.xml"
 
     def run_pytest():
-        import subprocess
-
         result = subprocess.run(["pytest", f"--junitxml={test_output}"])
         if result.returncode != 0:
             Path(test_output).unlink(missing_ok=True)
