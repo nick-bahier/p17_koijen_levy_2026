@@ -15,3 +15,9 @@ build = "doit"
 [dataframes]
 
 [charts]
+
+[dataframes.lm_scores]
+name = "Earnings call sentiment"
+description = "Net positive word share among positive and negative words in each full call, its prepared remarks, and its Q&A."
+sources = ["Capital IQ transcripts", "Loughran–McDonald master dictionary (1993–2025)"]
+path = "_data/lm_scores.parquet"
