@@ -21,10 +21,11 @@ models reach 7 to 11 percent, and prompt-optimized systems approach 17 percent.
   1,849 events. We rebuild Table 1 (data), Table 2 (full transcripts), Table 3
   (summaries), Table 5 (early/late split) and Table 6 (GEPA prompt
   optimization, evaluated out of sample on the late weeks).
-- **Update.** The same pipeline, frozen, on calendar 2026Q4 announcements. The
-  transcript source (WRDS) holds calls only through November 14, 2026, so the
-  update covers the announcements available through that date and is run after
-  the fact, not live.
+- **Update.** The same pipeline, frozen, on the most recent earnings season for
+  which all sources have data: announcements from July to August 2026 (labeled
+  2026Q3). I/B/E/S on WRDS ends on 2026-08-20 and Capital IQ on 2026-11-14, so
+  October to December 2026 has no analyst consensus. The update is run after the
+  fact, not live.
 
 ## Extension
 

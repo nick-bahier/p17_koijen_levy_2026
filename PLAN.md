@@ -25,7 +25,7 @@ still understand the whole project, because the final meeting questions each of 
 | Tables 3–4: summaries preserve the signal at lower cost | Table 3 yes; **Table 4 no** (needs Opus 4.5) | Part 3 |
 | Table 5: early versus late split | Yes | Part 4 |
 | Tables 6–7: optimization evaluated on the late weeks | **Table 6 (GEPA) yes; Table 7 (ACE) no** (needs Opus 4.5) | Part 4 |
-| Update: frozen pipeline on 2026Q4, timestamped predictions | Yes | Part 3 |
+| Update: frozen pipeline on 2026Q3 (Jul–Aug 2026), timestamped predictions | Yes | Part 3 |
 | Register with the explainingmarkets.ai competition if open | Yes | Part 3 |
 | Extension: overnight versus intraday R² | Yes | Part 1 |
 | Extension: classical sentiment comparison (instructor) | Yes | Part 4 |
@@ -55,7 +55,7 @@ columns from Part 1.
 | `event_id`, `permno`, `gvkey`, `ticker`, `ibes_ticker`, `transcript_id` | Identifiers |
 | `call_time_et`, `transcript_available_at_utc` | When the call happened, and when the transcript reached our source (lag measurement) |
 | `event_date`, `session` | Trading event date (paper Eq. 5), and `pre_open` / `intraday` / `post_close` |
-| `season`, `week`, `half` | `2025Q4` or `2026Q4`, reporting week 1–6, and `early` or `late` (Table 5 split) |
+| `season`, `week`, `half` | `2025Q4` or `2026Q3`, reporting week 1–6, and `early` or `late` (Table 5 split) |
 | `ff12` | Fama–French 12 industry |
 | `price_pre`, `eps_actual`, `eps_consensus`, `surprise_pct`, `coverage`, `dispersion` | Surprise inputs and Table 1 Panel C |
 | `r_cc`, `r_on`, `r_id` | Stock return, close-to-close and by leg |
@@ -100,9 +100,9 @@ before the return.
 ## Part 2: Earnings events, Table 1, and data validation
 **Owner:** Apollinaire Abi, `AigleBlanc` (placeholder)
 
-- **Pipeline:** `pull_ibes.py` (consensus and actual EPS), `pull_ciq_transcripts.py` (text, call times, publication times), and `clean_events.py`, which merges everything into `clean_events.parquet` for **both** 2025Q4 and 2026Q4 (cleaning only, no analysis).
+- **Pipeline:** `pull_ibes.py` (consensus and actual EPS), `pull_ciq_transcripts.py` (text, call times, publication times), and `clean_events.py`, which merges everything into `clean_events.parquet` for **both** 2025Q4 and 2026Q3 (cleaning only, no analysis).
 - **Event construction:** event-date rule, reporting weeks, early/late split, surprise as % of price, coverage, dispersion, and 1%/99% winsorizing.
-- **Replication:** **Table 1** Panels A–C, and the 2026Q4 Table 1 for the update. Counts are tested against `paper_values.py` (1,849 total, 850 in week 5, and 361 / 319 / 300 in Business Equipment / Health / Finance), within a tolerance that allows for I/B/E/S and Capital IQ coverage differing from the paper's Benzinga feed.
+- **Replication:** **Table 1** Panels A–C, and the 2026Q3 Table 1 for the update. Counts are tested against `paper_values.py` (1,849 total, 850 in week 5, and 361 / 319 / 300 in Business Equipment / Health / Finance), within a tolerance that allows for I/B/E/S and Capital IQ coverage differing from the paper's Benzinga feed.
 - **Validation (owns the required exhibits; each caption says what the check found and what it means for trusting the results):**
   - I/B/E/S EPS reconciles with Compustat EPS
   - a filter-by-filter observation count table: each filter removes about as many events as expected
@@ -116,7 +116,7 @@ before the return.
 
 - Use `ciq_transcripts.wrds_transcript_detail`, filtered to `keydeveventtypename = 'Earnings Calls'`. Each call has several versions (Spellchecked, Edited, Proofed, EV, Audited), so key on `keydevid` and take the earliest creation time as the moment a transcript first existed.
 - The table has `companyid` but no `gvkey`, so the events need a `companyid` to `gvkey` link before they can be joined to I/B/E/S and CRSP.
-- Coverage runs through **2026-11-14** (2,237 earnings calls in October 2026, 3,328 in November, none in December), not through September as the brief says. 2026Q4 is therefore partial: the late-season weeks are missing.
+- Coverage runs through **2026-11-14** (2,237 earnings calls in October 2026, 3,328 in November, none in December), not through September as the brief says. But I/B/E/S on WRDS ends on **2026-08-20** (latest snapshot 2026-07-16), so October to December 2026 has no consensus and no surprise. The update therefore uses the latest season both sources cover, July to August 2026 (**2026Q3**), with reporting week 1 anchored to 2026-07-06.
 - WRDS trails real time by about three weeks (latest call Nov 14, latest transcript created Nov 15, checked Dec 5). It cannot supply live transcripts.
 - Lag for October to December 2025 calls (7,139 calls worldwide, before matching to our sample): median 2.1 hours, 90th percentile 21.3 hours, 90.8% within 24 hours. The share with a transcript before the next open is 60.3% overall, 41.6% for pre-open calls (4,179), 79.8% for post-close (1,585) and 94.8% for intraday (1,375). One call has a transcript created before the call. These figures are recomputed on the matched sample for the report.
 
@@ -131,8 +131,8 @@ before the return.
   - **Table 2** (full transcripts) and **Table 3** (summaries): each model alone and jointly with the surprise. The result to reproduce is that the model and the surprise are complementary.
   - Measure the summary-to-transcript length ratio (paper: about 28×) and the cost per season, which backs the "fraction of the cost" claim.
 - **Update:**
-  - Run the frozen pipeline on the 2026Q4 events available through 2026-11-14 (WRDS stops there) and report Tables 1–3 and 5. Say in the report that the late-season weeks are missing.
-  - Apply the 2025-trained GEPA prompt from Part 4, unchanged, to 2026Q4. That is a clean out-of-sample test of the optimization.
+  - Run the frozen pipeline on the 2026Q3 events (July to August 2026, where both I/B/E/S and CIQ have data) and report Tables 1–3 and 5. Say in the report why the update is not October to December 2026.
+  - Apply the 2025-trained GEPA prompt from Part 4, unchanged, to 2026Q3. That is a clean out-of-sample test of the optimization.
   - State in a sentence or two whether the paper's result held up.
   - Register the system with the explainingmarkets.ai competition if it has opened.
 - **Tests:**
@@ -221,14 +221,13 @@ meeting each person explains another person's part to the group, and we answer t
 
 ## Risks to raise early
 
-- **Timing of the live run.** Most 2026Q4 announcements have already happened, so few predictions
-  can still be made before the return is known. WRDS trails real time by about three weeks, so it
-  cannot supply transcripts for a live run at all: the 2026Q4 update is a frozen, after-the-fact
-  run. Ask the instructor whether that counts as the update. Even with live transcripts, only 42%
+- **Timing of the live run.** WRDS trails real time by about three weeks for CIQ and has no
+  I/B/E/S data after 2026-08-20, so neither can feed a live run: the 2026Q3 update is a frozen,
+  after-the-fact run. Ask the instructor whether that counts as the update. Even with live transcripts, only 42%
   of pre-open calls have one before that day's open (80% post-close, 95% intraday).
 - **Transcript coverage (resolved, partial).** `ciq_transcripts` runs through 2026-11-14, not
-  through September as the brief says, so 2026Q4 exists but misses the late-season weeks and all of
-  December. The 2026Q4 tables are labeled as covering announcements through mid-November.
+  through September as the brief says, but I/B/E/S ends on 2026-08-20. The update is the July to August
+  2026 season (2026Q3); the reporting-week anchors are in `settings.FIRST_REPORTING_MONDAY`.
 - **Sample size.** I/B/E/S and Capital IQ coverage differ from the paper's Benzinga feed, so we will
   not hit 1,849 events exactly. The count tolerance is set before we build the sample.
 - **Models.** GPT-5 nano or Gemini 2.5 Flash-Lite may be retired. Log exact model ids and judge

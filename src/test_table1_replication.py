@@ -58,6 +58,11 @@ def table1():
     from create_tables import compute_table1
 
     events = pd.read_parquet(path)
+    needed = {"price_pre", "surprise_pct", "ff12", "r_abn"}
+    if not needed <= set(events.columns):
+        pytest.skip(
+            f"clean_events.parquet lacks {sorted(needed - set(events.columns))} (Part 1)"
+        )
     return compute_table1(events[events["season"] == "2025Q4"])
 
 
