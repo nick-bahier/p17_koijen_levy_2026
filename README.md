@@ -21,7 +21,10 @@ models reach 7 to 11 percent, and prompt-optimized systems approach 17 percent.
   1,849 events. We rebuild Table 1 (data), Table 2 (full transcripts), Table 3
   (summaries), Table 5 (early/late split) and Table 6 (GEPA prompt
   optimization, evaluated out of sample on the late weeks).
-- **Update.** The same pipeline, frozen, on calendar 2026Q4 announcements.
+- **Update.** The same pipeline, frozen, on calendar 2026Q4 announcements. The
+  transcript source (WRDS) holds calls only through November 14, 2026, so the
+  update covers the announcements available through that date and is run after
+  the fact, not live.
 
 ## Extension
 
@@ -88,7 +91,7 @@ Run the tests on their own with `pytest`. Tests marked `wrds` are skipped when
 
 | Source | WRDS library | Used for |
 |---|---|---|
-| Capital IQ transcripts | `ciq_transcripts` | Earnings call text and call times |
+| Capital IQ transcripts | `ciq_transcripts` | Earnings call text and call times (coverage through 2026-11-14) |
 | I/B/E/S | `tr_ibes` | Consensus and actual EPS |
 | CRSP daily | `crsp` | Open and close prices, returns, VTI market proxy |
 | Compustat | `comp` | SIC codes for Fama–French 12 industries |
