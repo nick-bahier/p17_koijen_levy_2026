@@ -118,3 +118,18 @@ def test_latex_has_caption_and_label(tmp_path):
     tex = path.read_text()
     assert "\\caption{Table 2 rerun" in tex and "all calls N = 200" in tex
     assert "\\label{tab:extension_legs_table2_2025Q4}" in tex
+
+
+def test_a_partial_prediction_run_still_writes_its_table(tmp_path):
+    """With fewer matched events than MIN_EVENTS, no cell is reported but the table is written."""
+    from extension_legs import COLUMNS, MIN_EVENTS, to_latex
+
+    events, predictions = synthetic()
+    few = predictions[predictions["event_id"].isin(events["event_id"].head(12))]
+    out = leg_table(events, few, 2)
+    assert out.empty and list(out.columns) == COLUMNS
+    assert out.attrs["matched"] == 12 < MIN_EVENTS
+    path = tmp_path / "t.tex"
+    to_latex(out, path, 2)
+    tex = path.read_text()
+    assert "matched events = 12" in tex and "\\begin{tabular}" in tex

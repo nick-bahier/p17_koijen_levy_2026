@@ -44,6 +44,7 @@ TABLES = {
     6: (["gemini_summary", *GEPA], ["late"]),
 }
 MIN_EVENTS = 30  # smaller cells are left out rather than reported with a huge interval
+COLUMNS = ["table", "half", "calls", "return", "signals", "n", "r2", "r2_lo", "r2_hi"]
 
 
 def log_paths(number, season="2025Q4"):
@@ -103,11 +104,20 @@ def leg_table(events, predictions, number, season="2025Q4"):
                          "signals": " + ".join(terms), "n": int(fit.nobs),
                          "r2": fit.rsquared, "r2_lo": ci["r2"][0], "r2_hi": ci["r2"][1]}
                     )  # fmt: skip
-    return pd.DataFrame(rows)
+    out = pd.DataFrame(rows, columns=COLUMNS)
+    out.attrs["matched"] = len(data)  # events every system scored, before any split
+    return out
 
 
 def caption(result, number, season):
     """Caption for one table, with the event counts computed from the result."""
+    head = f"Table {number} rerun on each return leg, {season}. "
+    if result.empty:
+        return head + (
+            f"No group of calls reaches {MIN_EVENTS} events that every system scored "
+            f"(matched events = {result.attrs.get('matched', 0):,}), and thus no cell is "
+            f"reported yet."
+        )
     n = result.groupby(["half", "calls"])["n"].first()
     counts = "; ".join(
         ("" if half == "all" else f"{half} half, ")
@@ -116,26 +126,30 @@ def caption(result, number, season):
         )
         for half in result["half"].unique()
     )
-    return (
-        f"Table {number} rerun on each return leg, {season}. Cells are R$^2$ with the "
-        f"99 percent bootstrap interval in brackets. Returns and the surprise are ranked "
-        f"over the whole season before the sample is split, and every cell in a group of "
-        f"calls uses the same events ({counts}). Calls during trading hours start after "
-        f"the open, but the earnings release usually comes before it, so the surprise "
-        f"is public at the open for those calls too."
+    return head + (
+        f"Cells are R$^2$ with the 99 percent bootstrap interval in brackets. Returns and "
+        f"the surprise are ranked over the whole season before the sample is split, and "
+        f"every cell in a group of calls uses the same events ({counts}). Calls during "
+        f"trading hours start after the open, but the earnings release usually comes "
+        f"before it, so the surprise is public at the open for those calls too."
     )
 
 
 def to_latex(result, path, number, season="2025Q4"):
     """A LaTeX table float, one row per (half, calls, signals), one column per return."""
-    cells = result.assign(
-        cell=lambda d: d.apply(
-            lambda r: f"{r.r2:.3f} [{r.r2_lo:.3f}, {r.r2_hi:.3f}]", axis=1
+    if (
+        result.empty
+    ):  # too few matched events, an empty table that still has its caption
+        wide = pd.DataFrame(columns=list(RETURNS))
+    else:
+        cells = result.assign(
+            cell=lambda d: d.apply(
+                lambda r: f"{r.r2:.3f} [{r.r2_lo:.3f}, {r.r2_hi:.3f}]", axis=1
+            )
         )
-    )
-    wide = cells.pivot(
-        index=["half", "calls", "signals"], columns="return", values="cell"
-    ).reindex(columns=list(RETURNS))
+        wide = cells.pivot(
+            index=["half", "calls", "signals"], columns="return", values="cell"
+        ).reindex(columns=list(RETURNS))
     latex = wide.to_latex(
         caption=caption(result, number, season),
         label=f"tab:extension_legs_table{number}_{season}",
