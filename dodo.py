@@ -142,6 +142,20 @@ def task_clean_events():
     }
 
 
+def task_pull_transcript_text():
+    """Pull the transcript text of the cleaned events from WRDS (never committed)."""
+    return {
+        "actions": ["python ./src/pull_transcript_text.py"],
+        "targets": [DATA_DIR / "ciq_transcripts.parquet"],
+        "file_dep": [
+            "./src/pull_transcript_text.py",
+            DATA_DIR / "clean_events.parquet",
+        ],
+        "task_dep": ["config"],
+        "clean": True,
+    }
+
+
 def task_pull_compustat_eps():
     """Pull quarterly EPS from Compustat to reconcile the I/B/E/S actuals."""
     return {
@@ -207,6 +221,29 @@ def task_notebook():
             "./src/create_tables.py",
             DATA_DIR / "clean_events.parquet",
             DATA_DIR / "clean_events_funnel.parquet",
+        ],
+        "task_dep": ["config"],
+        "clean": True,
+    }
+
+
+def task_predictions():
+    """Rebuild the prediction tables from the committed frozen logs (no API calls).
+
+    The logs in data_manual/predictions/ are file dependencies, so committing a
+    new log reruns this task. New predictions are made only by hand with
+    `python src/predict_llm.py --run ...` (see that file's docstring).
+    """
+    return {
+        "actions": ["python ./src/predict_llm.py"],
+        "file_dep": [
+            "./src/predict_llm.py",
+            "./src/llm_client.py",
+            *Path("./data_manual/predictions").glob("*/*.csv"),
+        ],
+        "targets": [
+            DATA_DIR / "predictions.parquet",
+            DATA_DIR / "summary_lengths.parquet",
         ],
         "task_dep": ["config"],
         "clean": True,
