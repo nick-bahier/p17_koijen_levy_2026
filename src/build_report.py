@@ -90,7 +90,7 @@ def exhibit_text(path):
     if path.suffix == ".png":
         caption = {
             "coverage_by_week": "Weekly event counts show where the sample narrows as filters are applied.",
-            "extension_r2_by_week": "Weekly explanatory power shows when the overnight and intraday signals appear.",
+            "extension_r2_by_week": "Cumulative explanatory power of the earnings surprise and each available model on each return leg, using all events through each reporting week.",
         }.get(name, name.replace("_", " ").capitalize())
         return (r"\begin{figure}[htbp]\centering\includegraphics[width=\linewidth,height=.75\textheight,keepaspectratio]{"
                 + path.resolve().as_posix() + r"}\caption{" + caption + r"}\end{figure}")
@@ -98,9 +98,12 @@ def exhibit_text(path):
     if r"\begin{table}" not in text:
         season = "2026Q3" if path.parent.name == "2026Q3" else "2025Q4"
         if name == "sentiment_baseline":
-            caption = "2025Q4. Compare dictionary tone and earnings surprise on the same calls. Each return has its own regression. Intervals are 99 percent bootstrap intervals."
+            count = int(pd.read_csv(path.with_suffix(".csv"), usecols=["n"]).iloc[0, 0])
+            caption = (f"2025Q4. All regressions use the same {count:,} calls with tone scores for "
+                       "the full call, prepared remarks and Q\\&A. Each return has its own regression. "
+                       "Intervals are 99 percent bootstrap intervals.")
         elif name.startswith("sentiment_"):
-            caption = f"{season}, Table {name[-1]} sample. Compare the explanatory power of call tone, earnings surprise and model predictions on the same events."
+            caption = f"{season}, Table {name[-1]} sample. Compare call tone, earnings surprise and model predictions on events with tone scores for all three sections. The table gives the matched sample size."
         else:
             caption = {
                 "table5": "Compare early and late calls using each model's own summaries.",
