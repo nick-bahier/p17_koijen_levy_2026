@@ -82,6 +82,26 @@ def test_attach_to_events_keys_text_by_event_id():
     assert out.loc[0, "text"].startswith("Presentation")
 
 
+def test_pull_output_feeds_the_prediction_loader(tmp_path, monkeypatch):
+    # The pull and the prediction step are written separately; this passes the
+    # pull's own output file to the loader so a change in either's columns fails here.
+    import predict_llm
+
+    events = pd.DataFrame(
+        {"event_id": ["a", "b", "c"], "keydevid": [1, 2, 3], "companyid": [10, 20, 30],
+         "season": ["2025Q4", "2025Q4", "2025Q4"],
+         "event_date": pd.to_datetime(["2025-10-30", "2025-10-31", "2025-11-03"])}
+    )  # fmt: skip
+    events.to_parquet(tmp_path / "clean_events.parquet")
+    attach_to_events(
+        events, make_versions(), assemble_transcripts(make_components())
+    ).to_parquet(tmp_path / OUTPUT_FILE.name, index=False)
+    monkeypatch.setattr(predict_llm, "DATA_DIR", tmp_path)
+    loaded = predict_llm.load_events_with_text("2025Q4")
+    assert loaded["event_id"].tolist() == ["a", "b"]  # "c" has no transcript
+    assert loaded["text"].str.startswith("Presentation").all()
+
+
 @pytest.mark.wrds
 def test_pulled_text_covers_the_events():
     """Almost every cleaned event has a usable transcript, one row each."""
