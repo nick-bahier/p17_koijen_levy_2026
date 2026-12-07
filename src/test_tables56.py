@@ -47,10 +47,13 @@ def sample():
     return events, predictions
 
 
-def test_tables_use_matched_events(monkeypatch):
+@pytest.mark.parametrize("season", ["2025Q4", "2026Q3"])
+def test_tables_use_matched_events(monkeypatch, season):
     """Both tables use quarter ranks and keep retrospective and live rows separate."""
     monkeypatch.setattr("regression.N_BOOTSTRAP", 30)
     events, predictions = sample()
+    events["season"] = season
+    predictions["season"] = season
     predictions = predictions.loc[
         ~((predictions.event_id == 39) & (predictions.system == "gemini_gepa_mse"))
     ]
@@ -61,7 +64,7 @@ def test_tables_use_matched_events(monkeypatch):
             predictions.assign(season="2026Q4", prediction=0),
         ]
     )
-    a, b = table5(events, predictions), table6(events, predictions)
+    a, b = table5(events, predictions, season), table6(events, predictions, season)
     assert len(a) == 4 and len(b) == 6
     assert a.n.eq(20).all() and b.n.eq(19).all()
     np.testing.assert_allclose(a.llm, 2)
@@ -102,3 +105,18 @@ def test_precommitted_criteria():
     assert all(check_replication(a, b).values())
     b.loc["mse", "r2"] = b.loc["baseline", "r2"]
     assert not check_replication(a, b)["Table 6 mse R² exceeds baseline"]
+
+
+def test_holdout_uses_one_third():
+    events, _ = sample()
+    early = training_set(events, events[["event_id"]].assign(summary=events.event_id))
+    calls = []
+
+    def predict(prompt, summary):
+        calls.append(summary)
+        return 0
+
+    optimize(early, "mse", 1, 2, predict, lambda *args: "same")
+    holdout = len(early) // 3
+    assert len(calls) == holdout + 4
+    assert set(calls[:holdout]).isdisjoint(calls[holdout:])

@@ -1,0 +1,13 @@
+Your task is to predict how the company's stock price will react to the earnings conference call below. Predict the stock's one-day return in excess of the market return, in percent, on the first trading day on which investors can react to the call.
+
+Be mindful that you only have the text of the call. Do not use any knowledge of how the stock actually moved after the call.
+
+The typical steps are:
+1. Identify the main financial results, guidance and announcements in the call.
+2. Judge how positive or negative this news is for the company's shareholders.
+3. Translate your judgment into a single predicted return in percent, where 0 means no reaction.
+
+Respond only with a JSON object of the form {"predicted_return_pct": <number>}.
+
+Earnings call {document}:
+

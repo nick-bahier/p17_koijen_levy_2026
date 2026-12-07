@@ -32,17 +32,17 @@ def results_row(sample, system, surprise):
     return row
 
 
-def ranked_sample(events, predictions, systems):
+def ranked_sample(events, predictions, systems, season):
     """Rank the quarter first, then match complete predictions across systems."""
     quarter = (
-        events.loc[events.season == "2025Q4"]
+        events.loc[events.season == season]
         .set_index("event_id", verify_integrity=True)
         .copy()
     )
     quarter["return_rank"] = percentile_rank(quarter.r_abn)
     quarter["surprise"] = percentile_rank(quarter.surprise_pct)
     scores = predictions.loc[
-        (predictions.season == "2025Q4")
+        (predictions.season == season)
         & ~predictions.live
         & predictions.system.isin(systems)
     ]
@@ -52,10 +52,10 @@ def ranked_sample(events, predictions, systems):
     )
 
 
-def table5(events, predictions):
+def table5(events, predictions, season="2025Q4"):
     """Compare the same events across both models within each half."""
     models = ["gemini", "gpt5nano"]
-    data = ranked_sample(events, predictions, [m + "_summary" for m in models])
+    data = ranked_sample(events, predictions, [m + "_summary" for m in models], season)
     rows = {
         (m, h): results_row(data[data.half == h], m + "_summary", True)
         for m in models
@@ -64,10 +64,10 @@ def table5(events, predictions):
     return pd.DataFrame.from_dict(rows, orient="index").rename_axis(["model", "half"])
 
 
-def table6(events, predictions):
+def table6(events, predictions, season="2025Q4"):
     """Compare the baseline and both frozen prompts on identical late events."""
     systems = {"baseline": "gemini_summary", **{k: "gemini_gepa_" + k for k in LOSSES}}
-    data = ranked_sample(events, predictions, list(systems.values()))
+    data = ranked_sample(events, predictions, list(systems.values()), season)
     late = data[data.half == "late"]
     rows = {
         key + ("+s" if surprise else ""): results_row(late, system, surprise)
@@ -77,28 +77,32 @@ def table6(events, predictions):
     return pd.DataFrame.from_dict(rows, orient="index").rename_axis("spec")
 
 
-def build(number):
+def build(number, season="2025Q4"):
     """Write the requested table from cached data without calling a model."""
     data, output = config("DATA_DIR"), config("OUTPUT_DIR")
+    if season != "2025Q4":
+        output = output / season
     events = pd.read_parquet(data / "clean_events.parquet")
     predictions = pd.read_parquet(data / "predictions.parquet")
     if number == 6:
-        folder = config("MANUAL_DATA_DIR") / "predictions" / "2025Q4"
+        folder = config("MANUAL_DATA_DIR") / "predictions" / season
         logs = [
             pd.read_csv(folder / f"gemini_gepa_{k}.csv").assign(
-                season="2025Q4", live=False
+                season=season, live=False
             )
             for k in LOSSES
         ]
-        result = table6(events, pd.concat([predictions, *logs], ignore_index=True))
+        result = table6(
+            events, pd.concat([predictions, *logs], ignore_index=True), season
+        )
     else:
-        result = table5(events, predictions)
+        result = table5(events, predictions, season)
     output.mkdir(parents=True, exist_ok=True)
     result.to_csv(output / f"table{number}.csv")
     result.T.to_latex(
         output / f"table{number}.tex", float_format="%.3f", na_rep="", escape=True
     )
-    if number == 6:
+    if number == 6 and season == "2025Q4":
         checks = check_replication(
             pd.read_csv(output / "table5.csv", index_col=[0, 1]), result
         )

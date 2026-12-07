@@ -152,12 +152,21 @@ else:
 ## line: two people building the same commit must get the same bytes.
 ##
 ## The paper's "Q4 2025" sample is earnings announcements made in calendar
-## 2025Q4 (October through December 2025). The update is the same window one
-## year later, calendar 2026Q4 (the "Q3 2026 earnings season").
+## 2025Q4 (October through December 2025). The update is NOT the same window one
+## year later, it is the latest season with data (calendar 2026Q3, July to August 2026).
 REPLICATION_START = datetime(2025, 10, 1)
 REPLICATION_END = datetime(2025, 12, 31)
-UPDATE_START = datetime(2026, 10, 1)
-UPDATE_END = datetime(2026, 12, 31)
+UPDATE_START = datetime(2026, 7, 1)
+UPDATE_END = datetime(2026, 9, 30)
+
+# Monday of reporting week 1 for each season. Inferred from the paper's Table 1 for
+# 2025Q4 (a steady ratio against our weekly counts from the week of Oct 6, and 36
+# financials in its week 2, matching mid-October bank reports). For 2026Q3 the same
+# rule: the large banks report in week 2, so week 1 starts the Monday before.
+FIRST_REPORTING_MONDAY = {
+    "2025Q4": datetime(2025, 10, 6),
+    "2026Q3": datetime(2026, 7, 6),
+}
 
 # Full span of data the pipeline pulls. Returns need a few trading days of
 # padding on either side (t-1 close, five-day post-announcement drift).
