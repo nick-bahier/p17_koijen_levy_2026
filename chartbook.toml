@@ -25,6 +25,14 @@ path = "_data/ciq_transcript_events.parquet"
 date_col = "call_utc"
 docs = "Raw pull keeping Capital IQ identifiers (keydevid, companyid). Timestamps are UTC. The earliest creation time across transcript versions is the first time a transcript was usable."
 
+[charts]
+
+[dataframes.lm_scores]
+name = "Earnings call sentiment"
+description = "Net positive word share among positive and negative words in each full call, its prepared remarks, and its Q&A."
+sources = ["Capital IQ transcripts", "Loughran–McDonald master dictionary (1993–2025)"]
+path = "_data/lm_scores.parquet"
+
 [dataframes.ibes_statsum_quarterly]
 name = "I/B/E/S quarterly EPS consensus snapshots"
 description = "Monthly consensus snapshots of next-quarter EPS for US firms with the actual EPS and its announcement date attached."
