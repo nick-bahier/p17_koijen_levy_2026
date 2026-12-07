@@ -268,6 +268,96 @@ def task_predictions():
     }
 
 
+def task_extension_legs():
+    """Rerun Tables 2, 5 and 6 on the overnight, intraday and drift returns (extension).
+
+    A table is built only once its committed prediction logs exist, so `doit` still runs
+    before the predictions are in.
+    """
+    from extension_legs import build, log_paths
+
+    for number in (2, 5, 6):
+        if not all(path.exists() for path in log_paths(number)):
+            continue
+        stem = f"extension_legs_table{number}_2025Q4"
+        yield {
+            "name": str(number),
+            "actions": [(build, [number])],
+            "targets": [OUTPUT_DIR / f"{stem}.{ext}" for ext in ("csv", "tex")],
+            "file_dep": [
+                "./src/extension_legs.py",
+                "./src/regression.py",
+                "./src/settings.py",
+                DATA_DIR / "clean_events.parquet",
+                DATA_DIR / "predictions.parquet",
+                *log_paths(number),
+            ],
+            "task_dep": ["config", "predictions"],
+            "clean": True,
+        }
+
+
+def task_extension_by_week():
+    """Track R² on each return leg through each season's reporting weeks (extension)."""
+    return {
+        "actions": ["python ./src/extension_by_week.py"],
+        "targets": [
+            DATA_DIR / "extension_r2_by_week.parquet",
+            OUTPUT_DIR / "extension_r2_by_week.html",
+            OUTPUT_DIR / "extension_r2_by_week.png",
+        ],
+        "file_dep": [
+            "./src/extension_by_week.py",
+            "./src/regression.py",
+            "./src/settings.py",
+            DATA_DIR / "clean_events.parquet",
+            DATA_DIR / "predictions.parquet",
+        ],
+        "task_dep": ["config", "predictions"],
+        "clean": True,
+    }
+
+
+def registered_files():
+    """Every dataframe, chart and notebook file chartbook.toml registers."""
+    import tomllib
+
+    with open("chartbook.toml", "rb") as f:
+        manifest = tomllib.load(f)
+    # Resolved, so they match the absolute targets of the tasks that build them.
+    return [
+        Path(entry["path"]).resolve()
+        for kind in ("dataframes", "charts", "notebooks")
+        for entry in manifest.get(kind, {}).values()
+        if "path" in entry
+    ]
+
+
+def task_site():
+    """Build the ChartBook site into docs/ once every registered file exists."""
+    import os
+
+    from doit.action import CmdAction
+
+    # CHARTBOOK_TRUST lets this build run without the interactive trust prompt.
+    build = CmdAction(
+        "chartbook docs build -f", env={**os.environ, "CHARTBOOK_TRUST": "all"}
+    )
+    return {
+        "actions": [build],
+        "targets": ["./docs/index.html"],
+        "file_dep": [
+            "./chartbook.toml",
+            "./README.md",
+            *Path("./docs_src").rglob("*.md"),
+            *registered_files(),
+        ],
+        "task_dep": ["config"],
+        "clean": True,
+        "verbosity": 2,
+    }
+
+
 def task_run_pytest():
     """Run the test suite and save results to OUTPUT_DIR."""
     test_output = OUTPUT_DIR / "pytest_results.xml"
