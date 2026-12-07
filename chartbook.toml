@@ -30,7 +30,7 @@ docs = "Raw pull keeping Capital IQ identifiers (keydevid, companyid). Timestamp
 [dataframes.lm_scores]
 name = "Earnings call sentiment"
 description = "Net positive word share among positive and negative words in each full call, its prepared remarks, and its Q&A."
-sources = ["Capital IQ transcripts", "Loughran–McDonald master dictionary (1993–2025)"]
+sources = ["clean_events", "Capital IQ transcripts", "Loughran–McDonald master dictionary (1993–2025)"]
 path = "_data/lm_scores.parquet"
 
 [dataframes.ibes_statsum_quarterly]
