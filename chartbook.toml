@@ -9,9 +9,142 @@ requires_chartbook = ">=0.4.0"
 [scripts]
 build = "doit"
 
-# Register notebooks, dataframes and charts here as the pipeline produces them.
-[notebooks]
+# Notebooks, dataframes and charts produced by the pipeline.
+[notebooks.clean_events_tour]
+description = "A tour of the cleaned earnings events: how an announcement becomes an event, what each filter removes, and how quickly transcripts arrive."
+path = "_output/01_clean_events_tour.ipynb"
 
-[dataframes]
+[dataframes.ciq_transcript_events]
+name = "Capital IQ earnings calls"
+description = "One row per earnings call and company: call time and the earliest moment any transcript version existed."
+sources = ["Capital IQ Transcripts (ciq_transcripts.wrds_transcript_detail)"]
+providers = ["WRDS"]
+license = "Licensed via the university's WRDS subscription; raw and derived data are not committed or redistributed."
+pull_method = "src/pull_ciq_transcripts.py, WRDS SQL query, filtered to event type Earnings Calls"
+path = "_data/ciq_transcript_events.parquet"
+date_col = "call_utc"
+docs = "Raw pull keeping Capital IQ identifiers (keydevid, companyid). Timestamps are UTC. The earliest creation time across transcript versions is the first time a transcript was usable."
 
-[charts]
+[dataframes.ibes_statsum_quarterly]
+name = "I/B/E/S quarterly EPS consensus snapshots"
+description = "Monthly consensus snapshots of next-quarter EPS for US firms with the actual EPS and its announcement date attached."
+sources = ["I/B/E/S summary history (tr_ibes.statsum_epsus)"]
+providers = ["LSEG (Refinitiv) via WRDS"]
+license = "Licensed via the university's WRDS subscription; raw and derived data are not committed or redistributed."
+pull_method = "src/pull_ibes.py, WRDS SQL query"
+path = "_data/ibes_statsum_quarterly.parquet"
+date_col = "anndats_act"
+docs = "Raw snapshots; the last snapshot strictly before the announcement is chosen in clean_events.py. Actuals may appear in two currencies, so curr_act is kept."
+
+[dataframes.link_ibes_crsp_link]
+name = "I/B/E/S to CRSP link"
+description = "WRDS link between I/B/E/S tickers and CRSP permno, with validity dates and a match score."
+sources = ["WRDS (wrdsapps.ibcrsphist)"]
+providers = ["WRDS"]
+license = "Licensed via the university's WRDS subscription; raw and derived data are not committed or redistributed."
+pull_method = "src/pull_links.py, WRDS SQL query"
+path = "_data/link_ibes_crsp_link.parquet"
+docs = "Raw table. Links still active at the table's refresh end on that date and are treated as open-ended in clean_events.py."
+
+[dataframes.link_ciq_gvkey]
+name = "Capital IQ to gvkey link"
+description = "Link between Capital IQ companyid and Compustat gvkey, with validity dates."
+sources = ["Capital IQ (ciq_common.wrds_gvkey)"]
+providers = ["WRDS"]
+license = "Licensed via the university's WRDS subscription; raw and derived data are not committed or redistributed."
+pull_method = "src/pull_links.py, WRDS SQL query"
+path = "_data/link_ciq_gvkey.parquet"
+docs = "Raw table."
+
+[dataframes.link_ccm_link]
+name = "CRSP/Compustat merged link"
+description = "Link between Compustat gvkey and CRSP permno."
+sources = ["CRSP/Compustat Merged (crsp.ccmxpf_linktable)"]
+providers = ["WRDS"]
+license = "Licensed via the university's WRDS subscription; raw and derived data are not committed or redistributed."
+pull_method = "src/pull_links.py, WRDS SQL query"
+path = "_data/link_ccm_link.parquet"
+docs = "Raw table. Only link types LC and LU are used, preferring primary links."
+
+[dataframes.compustat_eps]
+name = "Compustat quarterly EPS"
+description = "Basic and diluted quarterly EPS excluding extraordinary items, used to reconcile the I/B/E/S actuals."
+sources = ["Compustat Fundamentals Quarterly (comp.fundq)"]
+providers = ["S&P Global via WRDS"]
+license = "Licensed via the university's WRDS subscription; raw and derived data are not committed or redistributed."
+pull_method = "src/pull_compustat_eps.py, WRDS SQL query"
+path = "_data/compustat_eps.parquet"
+date_col = "datadate"
+docs = "Raw pull with standard industrial, standardized, domestic, consolidated filters."
+
+[dataframes.clean_events]
+name = "Clean earnings events"
+description = "One row per earnings announcement for 2025Q4 and 2026Q3: identifiers, event date and session, reporting week, early or late half, EPS, consensus, coverage, dispersion and transcript timing."
+sources = ["I/B/E/S", "Capital IQ Transcripts", "CRSP/Compustat Merged"]
+providers = ["WRDS"]
+license = "Licensed via the university's WRDS subscription; raw and derived data are not committed or redistributed."
+pull_method = "src/clean_events.py, built from the raw pulls above"
+path = "_data/clean_events.parquet"
+date_col = "event_date"
+docs = "Cleaning only, no analysis. Built by src/clean_events.py; each filter's counts are in clean_events_funnel."
+
+[dataframes.clean_events_funnel]
+name = "Cleaning funnel"
+description = "Event counts after each cleaning step, by season and week of announcement."
+sources = ["I/B/E/S", "Capital IQ Transcripts"]
+providers = ["WRDS"]
+license = "Licensed via the university's WRDS subscription; raw and derived data are not committed or redistributed."
+pull_method = "src/clean_events.py"
+path = "_data/clean_events_funnel.parquet"
+date_col = "week_of"
+docs = "Counts only. Used for the filter table and the coverage-through-time figure."
+
+[charts.coverage_by_week]
+name = "Coverage through time"
+description = "Announcements per week at each linking step, for both seasons, to show where coverage drops and where the data ends."
+dataframe = "clean_events_funnel"
+path = "./_output/coverage_by_week.html"
+docs = "Weekly counts of I/B/E/S announcements that have a consensus, a CRSP permno and a Capital IQ earnings call. The Capital IQ line sits below the others because many firms hold no call, and every line stops where the source data ends (I/B/E/S on 2026-08-20)."
+
+[dataframes.crsp_daily]
+name = "CRSP daily stock file"
+description = "Daily open, close, total return and price return for every CRSP security, September 2025 to December 2026."
+sources = ["CRSP daily stock file, CIZ format (crsp.dsf_v2)"]
+providers = ["CRSP via WRDS"]
+license = "Licensed via the university's WRDS subscription; raw and derived data are not committed or redistributed."
+pull_method = "src/pull_crsp_daily.py, WRDS SQL query"
+path = "_data/crsp_daily.parquet"
+date_col = "date"
+docs = "Raw pull with CIZ columns renamed to SIZ names (openprc, prc, ret, retx, cfacpr). A negative prc is a bid/ask midpoint. src/event_returns.py splits each event-day return into overnight and intraday legs."
+
+[dataframes.crsp_vti_daily]
+name = "Market proxy (VTI) daily"
+description = "Daily open, close and total return of the Vanguard Total Stock Market ETF, the paper's market proxy."
+sources = ["CRSP daily stock file, CIZ format (crsp.dsf_v2)"]
+providers = ["CRSP via WRDS"]
+license = "Licensed via the university's WRDS subscription; raw and derived data are not committed or redistributed."
+pull_method = "src/pull_crsp_daily.py, WRDS SQL query on the VTI permno"
+path = "_data/crsp_vti_daily.parquet"
+date_col = "date"
+docs = "Raw pull. Market-adjusted returns subtract the same leg of this series."
+
+[dataframes.compustat_sic]
+name = "Compustat SIC codes"
+description = "Compustat header SIC code for each gvkey, mapped to the Fama-French 12 industries."
+sources = ["Compustat company header (comp.company)"]
+providers = ["S&P Global via WRDS"]
+license = "Licensed via the university's WRDS subscription; raw and derived data are not committed or redistributed."
+pull_method = "src/pull_compustat_sic.py, WRDS SQL query"
+path = "_data/compustat_sic.parquet"
+docs = "Raw pull. The SIC is the current header code rather than the code on the event date. The industry mapping follows Ken French's Siccodes12 definitions, with the money industry labelled Fin as in the paper."
+
+[dataframes.live_prices]
+name = "Live daily prices (2026Q3)"
+description = "Yahoo Finance daily bars for firms announcing in the 2026Q3 update season, in the CRSP layout."
+sources = ["Yahoo Finance via yfinance"]
+providers = ["Yahoo Finance"]
+license = "Free data for research use; not committed or redistributed."
+pull_method = "src/pull_live_prices.py, yfinance download"
+path = "_data/live_prices.parquet"
+date_col = "date"
+docs = "Used only on security-days that CRSP has not released. ret is the change in the adjusted close; prc and openprc are split-adjusted. The wrds tests compare it with CRSP on shared days."
