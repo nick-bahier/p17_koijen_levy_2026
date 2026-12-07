@@ -66,45 +66,67 @@ day. Overnight and intraday R² are each reported with a bootstrap interval.
 
 ## Quick Start
 
-You need Python 3.12, a WRDS account, and a LaTeX distribution (TeX Live or
-MacTeX) on your path.
+You need Python 3.12, a WRDS account with access to CRSP, Compustat, I/B/E/S and Capital IQ
+transcripts, and a LaTeX distribution (TeX Live or MacTeX) on your path.
 
-1. Create and activate a virtual environment, then install the dependencies:
+1. Create and activate a virtual environment, upgrade pip, then install the dependencies:
    ```bash
    python3.12 -m venv .venv
    source .venv/bin/activate  # Windows: .venv\Scripts\activate
+   pip install --upgrade pip
    pip install -r requirements.txt
    ```
-2. Copy `.env.example` to `.env` and fill in your WRDS username and API keys.
-   `.env` is git-ignored and must never be committed.
+   Upgrading pip first avoids most install problems. `requirements.txt` pins `bcrypt<5.1`
+   because that package's newest release has no macOS wheel for some Pythons, and pip then
+   fails with "can't find Rust compiler". If you still see that error, install Rust from
+   https://rustup.rs and rerun the last command.
+2. Copy `.env.example` to `.env` and fill in your WRDS username. The language-model keys
+   are only needed to make new predictions; the committed prediction logs are enough to
+   rebuild every table. `.env` is git-ignored and must never be committed.
 3. Run the pipeline:
    ```bash
    doit
    ```
+   The first WRDS connection asks for your WRDS password and offers to save it in `~/.pgpass`.
+   The pulls take a few minutes each, and the live-price pull downloads from Yahoo Finance.
+
+`doit` runs these tasks, in dependency order. Run one with `doit <task>`.
+
+| Task | What it does |
+|---|---|
+| `pull_ciq_transcripts`, `pull_ibes`, `pull_links` | Capital IQ call metadata, I/B/E/S consensus snapshots, and the identifier links |
+| `pull_crsp_daily`, `pull_compustat_sic`, `pull_live_prices` | CRSP prices and VTI, SIC codes and industries, Yahoo prices for 2026 |
+| `pull_compustat_eps` | Compustat EPS, to check the I/B/E/S actuals |
+| `clean_events` | Links everything into one row per announcement, with returns |
+| `create_tables`, `create_figures` | Table 1 and its scorecard, and the validation tables and figure, in `_output/` |
+| `notebook` | Executes the data tour notebook for the ChartBook site |
+| `run_pytest` | Runs the test suite |
 
 To build the report alone, run `doit report`. The PDF is written to `OUTPUT_DIR/report.pdf` (default `_output/report.pdf`).
 
-Run the tests on their own with `pytest`. Tests marked `wrds` are skipped when
-`WRDS_USERNAME` is not set, which is how they run in GitHub Actions.
+Run the tests on their own with `pytest`. Tests marked `wrds` read the environment and
+are skipped unless `WRDS_USERNAME` is exported, which is how they run in GitHub Actions:
+`WRDS_USERNAME=<your username> pytest` runs them against your pulled data.
 
 ## Configuration
 
 - `.env` holds secrets and machine facts only: `WRDS_USERNAME`, `DATA_DIR`,
   `OUTPUT_DIR`, `GEMINI_API_KEY`, `OPENAI_API_KEY`.
-- `src/settings.py` holds the analysis dates (`START_DATE`, `END_DATE` and the
-  replication and update windows) as committed constants, never read from
-  `.env`, so two people building the same commit get the same results.
+- `src/settings.py` holds the analysis dates (`START_DATE`, `END_DATE`, the replication
+  and update windows and the reporting-week anchors) as committed constants, never read
+  from `.env`, so two people building the same commit get the same results.
 
 ## Data sources
 
 | Source | WRDS library | Used for |
 |---|---|---|
-| Capital IQ transcripts | `ciq_transcripts` | Earnings call text and call times (coverage through 2026-11-14) |
-| I/B/E/S | `tr_ibes` | Consensus and actual EPS |
-| CRSP daily | `crsp` | Open and close prices, returns, VTI market proxy |
-| Compustat | `comp` | SIC codes for Fama–French 12 industries |
-| Free daily price API | (none) | Live 2026 season prices, since CRSP lags |
-| Loughran–McDonald dictionary | (none) | Classical sentiment |
+| Capital IQ transcripts | `ciq_transcripts` | Earnings call text, call times and the time each transcript was created (coverage through 2026-11-14) |
+| I/B/E/S | `tr_ibes` | Consensus and actual EPS (coverage through 2026-08-20) |
+| Identifier links | `wrdsapps`, `ciq_common`, `crsp` | Join I/B/E/S, Capital IQ and CRSP |
+| CRSP daily | `crsp` | Open and close prices, returns, VTI market proxy (through 2025-12-31) |
+| Compustat | `comp` | SIC codes for Fama-French 12 industries, and quarterly EPS for the I/B/E/S check |
+| Yahoo Finance (`yfinance`) | (none) | Daily prices for the 2026Q3 update season, since CRSP ends in December 2025 |
+| Loughran-McDonald dictionary | (none) | Classical sentiment |
 
 ## Repository layout
 
@@ -135,3 +157,18 @@ least one written by a teammate.
 ```bash
 ruff format . && ruff check --select I --fix . && ruff check --fix .
 ```
+
+## Results and known limits
+
+- Table 1 is rebuilt for 2025Q4 and compared cell by cell with the paper's, using
+  tolerances committed before our results. The scorecard in `_output/` shows the share of
+  cells within tolerance by statistic family: the surprise-return R2 matches the paper,
+  while event counts and surprise statistics do not.
+- Our 2025Q4 sample is about 47 percent larger than the paper's 1,849 events, because
+  I/B/E/S and Capital IQ cover more small, low-priced firms than the paper's real-time
+  feed. The filter-by-filter table shows where events are lost.
+- The update season is July to August 2026, not October to December, because I/B/E/S
+  on WRDS ends on 2026-08-20. Capital IQ transcripts reach WRDS about three weeks late,
+  so every 2026 result is computed after the fact.
+- Reporting week 1 is anchored to the week of 2025-10-06, inferred from the paper's
+  Table 1 after seeing it.

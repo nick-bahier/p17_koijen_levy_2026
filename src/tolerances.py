@@ -49,3 +49,18 @@ LAG_MIN_SHARE_WITHIN_24H = (
 def within(ours, paper, rel=STAT_REL_TOL, floor=0.0):
     """Return True if `ours` is within max(rel * |paper|, floor) of `paper`."""
     return abs(ours - paper) <= max(rel * abs(paper), floor)
+
+
+def count_within(ours, paper):
+    """An event count agrees with the paper's under the committed count tolerance."""
+    return within(ours, paper, COUNT_REL_TOL, COUNT_ABS_FLOOR)
+
+
+def stat_within(ours, paper, variable):
+    """A statistic agrees with the paper's; `variable` picks the absolute floor."""
+    return within(ours, paper, STAT_REL_TOL, STAT_ABS_FLOOR[variable])
+
+
+def r2_within(ours, paper):
+    """An R2 agrees with the paper's within the committed absolute tolerance."""
+    return abs(ours - paper) <= R2_ABS_TOL

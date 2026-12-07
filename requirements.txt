@@ -56,4 +56,6 @@ openai>=1.50.0
 yfinance>=0.2.40
 tqdm
 
-
+# bcrypt (a dependency of paramiko and fabric): its newest release has no macOS wheel for some
+# Pythons, so pip tries to compile it and fails without a Rust compiler. This pin avoids that.
+bcrypt<5.1

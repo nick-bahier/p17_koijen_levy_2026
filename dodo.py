@@ -174,7 +174,10 @@ def task_create_tables():
     tables = ["table_funnel", "table_lag", "table_eps_reconciliation"]
     return {
         "actions": ["python ./src/create_tables.py"],
-        "targets": [OUTPUT_DIR / f"{t}_{s}.tex" for t in tables for s in seasons],
+        "targets": [
+            *[OUTPUT_DIR / f"{t}_{s}.tex" for t in tables for s in seasons],
+            OUTPUT_DIR / "table_split_check_2025Q4.tex",
+        ],
         "file_dep": [
             "./src/create_tables.py",
             "./src/validation.py",
@@ -184,6 +187,7 @@ def task_create_tables():
             DATA_DIR / "clean_events.parquet",
             DATA_DIR / "clean_events_funnel.parquet",
             DATA_DIR / "compustat_eps.parquet",
+            DATA_DIR / "crsp_daily.parquet",
         ],
         "task_dep": ["config"],
         "clean": True,
