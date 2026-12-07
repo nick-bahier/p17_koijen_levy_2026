@@ -14,6 +14,7 @@ import paper_values as pv
 from clean_events import FUNNEL_FILE, SEASONS
 from clean_events import OUTPUT_FILE as EVENTS_FILE
 from pull_compustat_eps import OUTPUT_FILE as COMPUSTAT_FILE
+from pull_crsp_daily import STOCK_FILE as CRSP_FILE
 from settings import WINSOR_LIMITS, config
 from tolerances import (
     EPS_MATCH_ABS_USD,
@@ -22,7 +23,7 @@ from tolerances import (
     r2_within,
     stat_within,
 )
-from validation import eps_match_share, reconcile_eps
+from validation import eps_match_share, events_with_later_split, reconcile_eps
 
 OUTPUT_DIR = Path(config("OUTPUT_DIR"))
 SESSIONS = ["pre_open", "intraday", "post_close", "all"]
@@ -75,6 +76,7 @@ def build_lag_table(events, season):
     ev["within_24h"] = ev["transcript_lag_hours"] <= 24
 
     def summarize(frame):
+        """Aggregate lag statistics for one grouping of calls."""
         return frame.agg(
             calls=("event_id", "size"),
             median_h=("transcript_lag_hours", "median"),
@@ -132,6 +134,31 @@ def eps_caption(table, season):
     )
 
 
+def build_split_check(events, flagged):
+    """Surprise SD for all events and for events with no later split or price-factor change."""
+    surprise = events["surprise_pct"].astype(float)
+    return pd.DataFrame(
+        {
+            "Events": [len(events), int((~flagged).sum())],
+            "Surprise SD": [surprise.std(), surprise[~flagged].std()],
+        },
+        index=["All events", "No later split"],
+    )
+
+
+def split_caption(table, flagged, season):
+    """Caption for the split check, with the counts and the two SDs from the table."""
+    n_flagged = int(flagged.sum())
+    return (
+        f"Surprise SD with and without events whose CRSP price adjustment factor changed "
+        f"after the event, {season}. {n_flagged:,} of {len(flagged):,} events "
+        f"({n_flagged / len(flagged) * 100:.1f} percent) changed before the end of the CRSP "
+        f"data; dropping them moves the SD from {table.loc['All events', 'Surprise SD']:.2f} "
+        f"to {table.loc['No later split', 'Surprise SD']:.2f}. Splits after the end of the "
+        f"CRSP data are not seen, so this is a lower bound."
+    )
+
+
 def percentile_rank(values):
     """Percentile rank (paper Eq. 8): rank / N within the season, ties averaged."""
     return values.rank(method="average") / values.notna().sum()
@@ -176,6 +203,7 @@ def compute_table1(events):
     )
 
     def week_row(frame):
+        """Panel B statistics and R2 for one set of events."""
         ranks = frame[["r_rank", "s_rank"]].dropna()
         r2 = ranks.corr().iloc[0, 1] ** 2 if len(ranks) >= 3 else np.nan
         return {
@@ -244,6 +272,7 @@ def table1_scorecard(table1):
     cells = []
 
     def add(panel, row, statistic, ours, paper, within_tolerance):
+        """Append one compared cell to the scorecard."""
         group = scorecard_group(str(row), statistic)
         cells.append(
             (
@@ -418,6 +447,18 @@ def main():
             write_table1(table1, season)
             if season == REPLICATION_SEASON:
                 write_scorecard(table1, season)
+                if CRSP_FILE.exists():
+                    flagged = events_with_later_split(
+                        season_events, pd.read_parquet(CRSP_FILE)
+                    )
+                    split = build_split_check(season_events, flagged)
+                    save_table(
+                        split,
+                        OUTPUT_DIR / f"table_split_check_{season}.tex",
+                        split_caption(split, flagged, season),
+                        f"tab:split_check_{season}",
+                        float_format="%.2f",
+                    )
         else:
             print(
                 f"Skipping Table 1 for {season}: prices, industries or returns not built yet"

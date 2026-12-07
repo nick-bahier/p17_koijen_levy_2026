@@ -322,6 +322,7 @@ def build_events(prices=None, sic=None):
     funnel = []
 
     def log(step, df):
+        """Record how many events each season and week has after a cleaning step."""
         week_of = df["anndats_act"] - pd.to_timedelta(
             df["anndats_act"].dt.dayofweek, unit="D"
         )

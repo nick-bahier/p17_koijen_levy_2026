@@ -64,3 +64,31 @@ def reconcile_eps(events, compustat, tol=EPS_MATCH_ABS_USD):
 def eps_match_share(reconciled):
     """Share of compared events whose I/B/E/S and Compustat EPS agree within tolerance."""
     return float(reconciled["matched"].mean())
+
+
+def events_with_later_split(events, crsp):
+    """Flag events whose security's CRSP price adjustment factor changed after the event date.
+
+    `crsp` needs permno, date and cfacpr (the cumulative factor to adjust prices). A change
+    means a split or similar action: I/B/E/S EPS is adjusted for it today while the event-day
+    price is not, so the surprise as a percent of price is off for that event. Only changes up
+    to the end of the CRSP data are seen, so the flag is a lower bound.
+    """
+    crsp = crsp.dropna(subset=["cfacpr"])
+    last = crsp.sort_values(["permno", "date"]).groupby("permno")["cfacpr"].last()
+    left = (
+        events[["event_id", "permno", "event_date"]]
+        .assign(permno=lambda d: d["permno"].astype("int64"))
+        .sort_values("event_date")
+    )
+    at_event = pd.merge_asof(
+        left,
+        crsp.sort_values("date")[["permno", "date", "cfacpr"]],
+        left_on="event_date",
+        right_on="date",
+        by="permno",
+        direction="backward",
+    )
+    changed = (at_event["cfacpr"] - at_event["permno"].map(last)).abs() > 1e-9
+    flags = pd.Series(changed.to_numpy(), index=at_event["event_id"].to_numpy())
+    return events["event_id"].map(flags).fillna(False).astype(bool)

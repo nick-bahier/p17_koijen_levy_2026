@@ -8,6 +8,7 @@ import paper_values as pv
 from create_tables import (
     build_funnel_table,
     build_lag_table,
+    build_split_check,
     clip_to_quantiles,
     compute_table1,
     percentile_rank,
@@ -163,3 +164,12 @@ def test_scorecard_groups_and_summary_add_up():
     summary = summarize_scorecard(card)
     assert summary.loc["All cells", "Cells"] == len(card)
     assert summary.drop("All cells")["Cells"].sum() == len(card)
+
+
+def test_split_check_drops_flagged_events_from_the_second_row():
+    """Row 2 excludes flagged events: two of four events flagged leaves two and their SD."""
+    ev = pd.DataFrame({"surprise_pct": [1.0, 3.0, 100.0, -100.0]})
+    flagged = pd.Series([False, False, True, True])
+    table = build_split_check(ev, flagged)
+    assert table["Events"].tolist() == [4, 2]
+    assert table.loc["No later split", "Surprise SD"] == pytest.approx(1.4142135)

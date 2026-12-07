@@ -14,6 +14,7 @@ from tolerances import (
 from validation import (
     FILTER_LIMIT_KEYS,
     eps_match_share,
+    events_with_later_split,
     filter_removal_shares,
     longest_gap_in_trading_days,
     reconcile_eps,
@@ -122,3 +123,23 @@ def test_ibes_actual_eps_reconciles_with_compustat(events, season):
     rec = reconcile_eps(events[events["season"] == season], compustat)
     assert len(rec) > 0
     assert eps_match_share(rec) >= EPS_MATCH_MIN_SHARE
+
+
+def test_later_split_flags_events_before_a_factor_change():
+    """An event before a cfacpr change is flagged; one on or after it, or a firm without any, is not."""
+    days = pd.bdate_range("2025-10-27", periods=3)
+    crsp = pd.DataFrame(
+        {
+            "permno": [1, 1, 1, 2, 2, 2],
+            "date": list(days) * 2,
+            "cfacpr": [1.0, 1.0, 2.0, 1.0, 1.0, 1.0],
+        }
+    )
+    events = pd.DataFrame(
+        {
+            "event_id": ["a", "b", "c"],
+            "permno": [1, 1, 2],
+            "event_date": [days[1], days[2], days[1]],
+        }
+    )
+    assert events_with_later_split(events, crsp).tolist() == [True, False, False]

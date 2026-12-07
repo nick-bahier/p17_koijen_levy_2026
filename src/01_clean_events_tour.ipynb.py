@@ -80,9 +80,42 @@ build_funnel_table(funnel)
 build_lag_table(events, "2025Q4")
 
 # %% [markdown]
-# ## Table 1 and the replication
+# ## Table 1: our events against the paper's
 #
-# Table 1 needs pre-announcement prices, industries and returns from the CRSP and Compustat
-# pulls. Once `clean_events` is built with them, `create_tables.compute_table1` produces the
-# three panels and the tests compare them with the paper within tolerances that were
-# committed before any of these numbers existed.
+# `compute_table1` rebuilds the paper's Table 1 for 2025Q4 from the cleaned events. Panel A
+# counts events by reporting week and Fama-French industry, Panel B gives weekly return and
+# surprise statistics and the R2 of percentile-ranked returns on percentile-ranked surprise,
+# and Panel C describes price, return, surprise, coverage and dispersion. Compare the totals
+# with the paper's 1,849 events: ours is larger because I/B/E/S and Capital IQ cover more
+# small firms than the paper's real-time feed.
+
+# %%
+from create_tables import (
+    compute_table1,
+    summarize_scorecard,
+    table1_scorecard,
+)
+
+needed = {"price_pre", "surprise_pct", "ff12", "r_abn"}
+season_events = events[events["season"] == "2025Q4"]
+if needed <= set(events.columns):
+    table1 = compute_table1(season_events)
+    display(table1["panel_a"])
+    display(table1["panel_b"].round(3))
+    display(table1["panel_c"].round(3))
+else:
+    table1 = None
+    print("Run `doit clean_events` with the CRSP and Compustat pulls to build Table 1.")
+
+# %% [markdown]
+# ## How close is the replication?
+#
+# The scorecard compares every Table 1 cell with the paper's, using the tolerances committed
+# before any of our numbers existed (a 10 percent band on counts and statistics, 0.02 on R2).
+# Read it by statistic family: the R2 cells match, the return, coverage and dispersion cells
+# mostly match, and the event counts and surprise statistics do not, because they depend on
+# the larger and smaller-priced sample.
+
+# %%
+if table1 is not None:
+    display(summarize_scorecard(table1_scorecard(table1)).round(2))
