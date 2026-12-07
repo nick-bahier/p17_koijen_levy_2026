@@ -5,7 +5,7 @@ a prompt edited after results exist, a reply format the parser misreads, a
 cost that does not add up, or a live prediction timed against the wrong open.
 """
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import pandas as pd
 import pytest
@@ -110,6 +110,44 @@ def test_live_mode_keeps_only_events_before_their_open():
     now = pd.Timestamp("2026-12-02 14:00", tz="UTC")  # 9:00 ET, before the open
     kept = predict_llm.still_before_open(events, now)
     assert list(kept["event_id"]) == ["today", "future"]
+
+
+def test_live_mode_drops_a_reply_that_returns_after_the_open(tmp_path, monkeypatch):
+    # Both requests start before the open, so both pass the batch-start filter.
+    # One reply comes back at 9:29 ET and one at 9:31 ET; only the first may be
+    # saved, because the second arrived after the return had started to form.
+    event_date = (pd.Timestamp.now(tz="UTC") + pd.Timedelta(days=7)).date().isoformat()
+    opened = predict_llm.event_day_open_utc(event_date).to_pydatetime()
+    events = pd.DataFrame(
+        {"event_id": ["on_time", "late"],
+         "event_date": [event_date, event_date],
+         "text": ["returns 9:29", "returns 9:31"]}
+    )  # fmt: skip
+    minutes_after_open = {"returns 9:29": -1, "returns 9:31": 1}
+
+    def fake_call_llm(model, prompt, json_output=False):
+        delay = next(v for k, v in minutes_after_open.items() if prompt.endswith(k))
+        return llm_client.LLMResponse(
+            text='{"predicted_return_pct": 1.0}',
+            model_id="m", model_version="m-1", temperature=0.0,
+            input_tokens=10, output_tokens=5, cost_usd=0.0,
+            requested_at_utc=opened - timedelta(minutes=1),
+            returned_at_utc=opened + timedelta(minutes=delay),
+        )  # fmt: skip
+
+    monkeypatch.setattr(predict_llm, "LOG_DIR", tmp_path / "logs")
+    monkeypatch.setattr(predict_llm, "load_events_with_text", lambda season: events)
+    monkeypatch.setattr(llm_client, "call_llm", fake_call_llm)
+    system = predict_llm.SYSTEMS[0]
+    assert system.endswith("_full")
+    predict_llm.predict("2026Q4", system, workers=1, live=True)
+
+    log = predict_llm.load_log(predict_llm.log_path("2026Q4", system, live=True))
+    assert list(log["event_id"]) == ["on_time"]
+    # The same replies are both kept outside live mode: the check is live-only.
+    predict_llm.predict("2026Q4", system, workers=1, live=False)
+    log = predict_llm.load_log(predict_llm.log_path("2026Q4", system, live=False))
+    assert sorted(log["event_id"]) == ["late", "on_time"]
 
 
 @pytest.mark.wrds

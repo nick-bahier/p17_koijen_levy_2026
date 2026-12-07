@@ -26,10 +26,12 @@ committed logs. API calls happen only with ``--run``:
     python src/predict_llm.py --run --live --season 2026Q4 --system gemini_full
 
 Live mode (the update) writes to ``data_manual/predictions/<season>_live/`` and
-only scores events whose event-day open is still in the future, so every row in
-a live log is a genuine out-of-sample prediction. A validation test checks that
-each one came back before the open; committing the log right after the run
-timestamps it in Git history.
+only scores events whose event-day open is still in the future. Each reply is
+then checked again before it is saved: a prediction whose ``returned_at_utc`` is
+at or after its own event's open is dropped, so a request that starts at 9:29 ET
+and returns at 9:31 never reaches the live log. Every row in a live log is
+therefore a genuine out-of-sample prediction. A validation test re-checks the
+committed log; committing it right after the run timestamps it in Git history.
 
 Inputs (built by Part 2): ``DATA_DIR/clean_events.parquet`` (``event_id``,
 ``transcript_id``, ``season``, ``event_date``) and ``DATA_DIR/ciq_transcripts.parquet``
@@ -161,7 +163,9 @@ def _run_parallel(tasks, worker, path, workers):
     with ThreadPoolExecutor(max_workers=workers) as pool:
         futures = [pool.submit(worker, *t) for t in tasks]
         for future in as_completed(futures):
-            rows.append(future.result())
+            row = future.result()
+            if row is not None:  # None: a live reply that came back after the open
+                rows.append(row)
             done += 1
             if len(rows) >= FLUSH_EVERY:
                 append_rows(path, rows)
@@ -215,6 +219,7 @@ def predict(season, system, limit=None, workers=8, live=False):
     events = load_events_with_text(season).sort_values("event_id")
     if live:
         events = still_before_open(events)
+    event_dates = dict(zip(events["event_id"], events["event_date"]))
     events = events[["event_id", "text"]]
     if limit:
         events = events.head(limit)
@@ -238,6 +243,11 @@ def predict(season, system, limit=None, workers=8, live=False):
         r = llm_client.call_llm(
             model, build_prompt(prompt, document_kind, text), json_output=True
         )
+        # The batch-start filter is not enough: a reply can come back after the
+        # open even though its request went out before it.
+        if live and not returned_before_open(r.returned_at_utc, event_dates[event_id]):
+            print(f"  {event_id}: reply came back after the open; not logged as live")
+            return None
         return log_row(
             event_id,
             system,
