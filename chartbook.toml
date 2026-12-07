@@ -105,3 +105,46 @@ description = "Announcements per week at each linking step, for both seasons, to
 dataframe = "clean_events_funnel"
 path = "./_output/coverage_by_week.html"
 docs = "Weekly counts of I/B/E/S announcements that have a consensus, a CRSP permno and a Capital IQ earnings call. The Capital IQ line sits below the others because many firms hold no call, and every line stops where the source data ends (I/B/E/S on 2026-08-20)."
+
+[dataframes.crsp_daily]
+name = "CRSP daily stock file"
+description = "Daily open, close, total return and price return for every CRSP security, September 2025 to December 2026."
+sources = ["CRSP daily stock file, CIZ format (crsp.dsf_v2)"]
+providers = ["CRSP via WRDS"]
+license = "Licensed via the university's WRDS subscription; raw and derived data are not committed or redistributed."
+pull_method = "src/pull_crsp_daily.py, WRDS SQL query"
+path = "_data/crsp_daily.parquet"
+date_col = "date"
+docs = "Raw pull with CIZ columns renamed to SIZ names (openprc, prc, ret, retx, cfacpr). A negative prc is a bid/ask midpoint. src/event_returns.py splits each event-day return into overnight and intraday legs."
+
+[dataframes.crsp_vti_daily]
+name = "Market proxy (VTI) daily"
+description = "Daily open, close and total return of the Vanguard Total Stock Market ETF, the paper's market proxy."
+sources = ["CRSP daily stock file, CIZ format (crsp.dsf_v2)"]
+providers = ["CRSP via WRDS"]
+license = "Licensed via the university's WRDS subscription; raw and derived data are not committed or redistributed."
+pull_method = "src/pull_crsp_daily.py, WRDS SQL query on the VTI permno"
+path = "_data/crsp_vti_daily.parquet"
+date_col = "date"
+docs = "Raw pull. Market-adjusted returns subtract the same leg of this series."
+
+[dataframes.compustat_sic]
+name = "Compustat SIC codes"
+description = "Compustat header SIC code for each gvkey, mapped to the Fama-French 12 industries."
+sources = ["Compustat company header (comp.company)"]
+providers = ["S&P Global via WRDS"]
+license = "Licensed via the university's WRDS subscription; raw and derived data are not committed or redistributed."
+pull_method = "src/pull_compustat_sic.py, WRDS SQL query"
+path = "_data/compustat_sic.parquet"
+docs = "Raw pull. The SIC is the current header code rather than the code on the event date. The industry mapping follows Ken French's Siccodes12 definitions, with the money industry labelled Fin as in the paper."
+
+[dataframes.live_prices]
+name = "Live daily prices (2026Q3)"
+description = "Yahoo Finance daily bars for firms announcing in the 2026Q3 update season, in the CRSP layout."
+sources = ["Yahoo Finance via yfinance"]
+providers = ["Yahoo Finance"]
+license = "Free data for research use; not committed or redistributed."
+pull_method = "src/pull_live_prices.py, yfinance download"
+path = "_data/live_prices.parquet"
+date_col = "date"
+docs = "Used only on security-days that CRSP has not released. ret is the change in the adjusted close; prc and openprc are split-adjusted. The wrds tests compare it with CRSP on shared days."

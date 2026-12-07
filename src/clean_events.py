@@ -399,8 +399,16 @@ def build_events(prices=None, sic=None):
 
 
 if __name__ == "__main__":
+    from event_returns import add_event_returns
+    from pull_compustat_sic import load_ff12
+    from pull_crsp_daily import load_crsp_daily, load_market_daily
+
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    clean, funnel_table = build_events()
+    prices = load_crsp_daily()
+    clean, funnel_table = build_events(prices=prices, sic=load_ff12())
+    # Returns are attached after winsorizing, so r_abn and its legs stay raw for the
+    # rank regressions (review of #4); Table 1 must clip r_abn itself if it should.
+    clean = add_event_returns(clean, prices, load_market_daily())
     clean.to_parquet(OUTPUT_FILE)
     funnel_table.to_parquet(FUNNEL_FILE)
     steps = funnel_table["step"].unique()
