@@ -52,7 +52,7 @@ def optimize(early, loss, rounds, batch, predict, reflect):
         )
     rng = np.random.default_rng(RANDOM_SEED)
     ids = rng.permutation(len(early))
-    holdout = early.iloc[ids[: min(batch, len(ids) // 3)]]
+    holdout = early.iloc[ids[: len(ids) // 3]]
     train = early.iloc[ids[len(holdout) :]]
 
     def evaluate(prompt, rows):
@@ -79,14 +79,17 @@ def optimize(early, loss, rounds, batch, predict, reflect):
     return prompts[np.argmax(np.mean(frontier, axis=1))]
 
 
-def run(action, loss, rounds, batch):
+def run(action, loss, rounds, batch, season="2025Q4"):
     """Use Nick's model client and store only prompts and prediction metadata in Git."""
+    if action == "train" and season != "2025Q4":
+        raise ValueError("Train on 2025Q4 and reuse the frozen prompt for the update.")
+
     import llm_client
 
     from predict_llm import append_rows, load_log, summary_text_path
 
     events = pd.read_parquet(config("DATA_DIR") / "clean_events.parquet")
-    summaries = pd.read_parquet(summary_text_path("2025Q4", "gemini"))
+    summaries = pd.read_parquet(summary_text_path(season, "gemini"))
     root = config("MANUAL_DATA_DIR")
     prompt_file = root / "prompts" / f"gepa_{loss}.txt"
 
@@ -127,13 +130,11 @@ def run(action, loss, rounds, batch):
     prompt = prompt_file.read_text()
     digest = hashlib.sha256(prompt.encode()).hexdigest()
     system = f"gemini_gepa_{loss}"
-    log = root / "predictions" / "2025Q4" / f"{system}.csv"
+    log = root / "predictions" / season / f"{system}.csv"
     old = load_log(log)
     if not old.empty and not old.prompt_sha256.eq(digest).all():
         raise ValueError("Existing predictions use a different prompt.")
-    late = events.loc[
-        (events.season == "2025Q4") & (events.half == "late"), ["event_id"]
-    ]
+    late = events.loc[(events.season == season) & (events.half == "late"), ["event_id"]]
     late = late.merge(summaries, on="event_id", validate="one_to_one")
     for row in late.loc[~late.event_id.isin(old.get("event_id", []))].itertuples():
         value, reply = call(prompt, row.summary)
@@ -166,5 +167,6 @@ if __name__ == "__main__":
     parser.add_argument("loss", choices=LOSSES)
     parser.add_argument("--rounds", type=int, default=2)
     parser.add_argument("--batch", type=int, default=4)
+    parser.add_argument("--season", choices=["2025Q4", "2026Q3"], default="2025Q4")
     args = parser.parse_args()
-    run(args.action, args.loss, args.rounds, args.batch)
+    run(args.action, args.loss, args.rounds, args.batch, args.season)
