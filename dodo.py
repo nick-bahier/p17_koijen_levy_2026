@@ -5,6 +5,7 @@ prediction, table, report and ChartBook-site tasks are added as each module
 is implemented.
 """
 
+import subprocess
 import sys
 
 sys.path.insert(1, "./src/")
@@ -142,6 +143,20 @@ def task_clean_events():
     }
 
 
+def task_pull_transcript_text():
+    """Pull the transcript text of the cleaned events from WRDS (never committed)."""
+    return {
+        "actions": ["python ./src/pull_transcript_text.py"],
+        "targets": [DATA_DIR / "ciq_transcripts.parquet"],
+        "file_dep": [
+            "./src/pull_transcript_text.py",
+            DATA_DIR / "clean_events.parquet",
+        ],
+        "task_dep": ["config"],
+        "clean": True,
+    }
+
+
 def task_pull_compustat_eps():
     """Pull quarterly EPS from Compustat to reconcile the I/B/E/S actuals."""
     return {
@@ -217,13 +232,124 @@ def task_notebook():
     }
 
 
+def task_predictions():
+    """Rebuild the prediction tables from the committed frozen logs (no API calls).
+
+    The logs in data_manual/predictions/ are file dependencies, so committing a
+    new log reruns this task. New predictions are made only by hand with
+    `python src/predict_llm.py --run ...` (see that file's docstring).
+    """
+    return {
+        "actions": ["python ./src/predict_llm.py"],
+        "file_dep": [
+            "./src/predict_llm.py",
+            "./src/llm_client.py",
+            *Path("./data_manual/predictions").glob("*/*.csv"),
+        ],
+        "targets": [
+            DATA_DIR / "predictions.parquet",
+            DATA_DIR / "summary_lengths.parquet",
+        ],
+        "task_dep": ["config"],
+        "clean": True,
+    }
+
+
+def task_extension_legs():
+    """Rerun Tables 2, 5 and 6 on the overnight, intraday and drift returns (extension).
+
+    A table is built only once its committed prediction logs exist, so `doit` still runs
+    before the predictions are in.
+    """
+    from extension_legs import build, log_paths
+
+    for number in (2, 5, 6):
+        if not all(path.exists() for path in log_paths(number)):
+            continue
+        stem = f"extension_legs_table{number}_2025Q4"
+        yield {
+            "name": str(number),
+            "actions": [(build, [number])],
+            "targets": [OUTPUT_DIR / f"{stem}.{ext}" for ext in ("csv", "tex")],
+            "file_dep": [
+                "./src/extension_legs.py",
+                "./src/regression.py",
+                "./src/settings.py",
+                DATA_DIR / "clean_events.parquet",
+                DATA_DIR / "predictions.parquet",
+                *log_paths(number),
+            ],
+            "task_dep": ["config", "predictions"],
+            "clean": True,
+        }
+
+
+def task_extension_by_week():
+    """Track R² on each return leg through each season's reporting weeks (extension)."""
+    return {
+        "actions": ["python ./src/extension_by_week.py"],
+        "targets": [
+            DATA_DIR / "extension_r2_by_week.parquet",
+            OUTPUT_DIR / "extension_r2_by_week.html",
+            OUTPUT_DIR / "extension_r2_by_week.png",
+        ],
+        "file_dep": [
+            "./src/extension_by_week.py",
+            "./src/regression.py",
+            "./src/settings.py",
+            DATA_DIR / "clean_events.parquet",
+            DATA_DIR / "predictions.parquet",
+        ],
+        "task_dep": ["config", "predictions"],
+        "clean": True,
+    }
+
+
+def registered_files():
+    """Every dataframe, chart and notebook file chartbook.toml registers."""
+    import tomllib
+
+    with open("chartbook.toml", "rb") as f:
+        manifest = tomllib.load(f)
+    # Resolved, so they match the absolute targets of the tasks that build them.
+    return [
+        Path(entry["path"]).resolve()
+        for kind in ("dataframes", "charts", "notebooks")
+        for entry in manifest.get(kind, {}).values()
+        if "path" in entry
+    ]
+
+
+def task_site():
+    """Build the ChartBook site into docs/ once every registered file exists."""
+    import os
+
+    from doit.action import CmdAction
+
+    # CHARTBOOK_TRUST lets this build run without the interactive trust prompt.
+    build = CmdAction(
+        "chartbook docs build -f", env={**os.environ, "CHARTBOOK_TRUST": "all"}
+    )
+    return {
+        "actions": [build],
+        "targets": ["./docs/index.html"],
+        "file_dep": [
+            "./chartbook.toml",
+            "./README.md",
+            *Path("./docs_src").rglob("*.md"),
+            *registered_files(),
+        ],
+        "task_dep": ["config"],
+        "clean": True,
+        "verbosity": 2,
+    }
+
+
 def task_run_pytest():
     """Run the test suite and save results to OUTPUT_DIR."""
     test_output = OUTPUT_DIR / "pytest_results.xml"
 
     def run_pytest():
-        import subprocess
-
         result = subprocess.run(["pytest", f"--junitxml={test_output}"])
         if result.returncode != 0:
             Path(test_output).unlink(missing_ok=True)
@@ -236,4 +362,143 @@ def task_run_pytest():
         "task_dep": ["config"],
         "clean": True,
         "verbosity": 2,
+    }
+
+
+def task_tables56():
+    """Build each replication table when its frozen inputs exist."""
+    from doit import get_var
+    from tables56 import LOSSES, build
+
+    season = get_var("season", "2025Q4")
+    if season not in ("2025Q4", "2026Q3"):
+        raise ValueError("Choose 2025Q4 or 2026Q3.")
+    output = OUTPUT_DIR if season == "2025Q4" else OUTPUT_DIR / season
+    folder = config("MANUAL_DATA_DIR") / "predictions" / season
+
+    inputs = [DATA_DIR / "clean_events.parquet", DATA_DIR / "predictions.parquet"]
+    baseline_logs = [
+        folder / f"{model}_summary.csv" for model in ("gemini", "gpt5nano")
+    ]
+    if not all(path.is_file() for path in baseline_logs):
+        return
+
+    for number in (5, 6):
+        deps = [
+            *inputs,
+            "src/tables56.py",
+            "src/regression.py",
+            "src/settings.py",
+        ]
+        targets = [output / f"table{number}.{ext}" for ext in ("csv", "tex")]
+        if number == 6:
+            logs = [folder / f"gemini_gepa_{loss}.csv" for loss in LOSSES]
+            if not all(path.is_file() for path in logs):
+                continue
+            deps += logs
+        if number == 6 and season == "2025Q4":
+            deps += [
+                OUTPUT_DIR / "table5.csv",
+                "src/table56_checks.py",
+                "src/paper_values.py",
+            ]
+            targets.append(OUTPUT_DIR / "table56_checks.csv")
+        yield {
+            "name": str(number),
+            "file_dep": deps,
+            "targets": targets,
+            "actions": [(build, [number, season])],
+        }
+
+
+def task_lm_dictionary():
+    """Fetch the authors' dictionary once."""
+    from pull_lm_dictionary import pull_dictionary
+
+    return {
+        "file_dep": ["src/pull_lm_dictionary.py"],
+        "targets": [DATA_DIR / "lm_dictionary.parquet"],
+        "actions": [pull_dictionary],
+    }
+
+
+def task_lm_scores():
+    """Score transcripts using the cached dictionary."""
+    from sentiment_lm import build_scores
+
+    return {
+        "file_dep": [
+            "src/sentiment_lm.py",
+            *[
+                DATA_DIR / name
+                for name in (
+                    "ciq_transcripts.parquet",
+                    "lm_dictionary.parquet",
+                    "clean_events.parquet",
+                )
+            ],
+        ],
+        "actions": [build_scores],
+        "targets": [DATA_DIR / "lm_scores.parquet"],
+    }
+
+
+def task_sentiment():
+    """Compare sentiment with the paper's systems on each return leg."""
+    from sentiment_lm import build_comparison
+    from tables56 import LOSSES
+
+    yield {
+        "name": "baseline",
+        "file_dep": [DATA_DIR / "clean_events.parquet", DATA_DIR / "lm_scores.parquet",
+                     "src/sentiment_lm.py", "src/regression.py", "src/settings.py"],
+        "actions": [(build_comparison, ["baseline"])],
+        "targets": [OUTPUT_DIR / f"sentiment_baseline.{ext}" for ext in ("csv", "tex")],
+    }
+    folder = config("MANUAL_DATA_DIR") / "predictions" / "2025Q4"
+    for number in (2, 5, 6):
+        kind = "full" if number == 2 else "summary"
+        logs = [folder / f"{model}_{kind}.csv" for model in ("gemini", "gpt5nano")]
+        if number == 6:
+            logs.extend(folder / f"gemini_gepa_{loss}.csv" for loss in LOSSES)
+        if not all(path.is_file() for path in logs):
+            continue
+        deps = [
+            DATA_DIR / name
+            for name in (
+                "clean_events.parquet",
+                "lm_scores.parquet",
+                "predictions.parquet",
+            )
+        ]
+        yield {
+            "name": str(number),
+            "file_dep": [
+                *deps,
+                *logs,
+                "src/sentiment_lm.py",
+                "src/regression.py",
+                "src/settings.py",
+                "src/tables56.py",
+            ],
+            "actions": [(build_comparison, [number])],
+            "targets": [
+                OUTPUT_DIR / f"sentiment_table{number}.{ext}" for ext in ("csv", "tex")
+            ],
+        }
+
+
+def task_report():
+    """Build the report with the current data, tables and figures."""
+    from build_report import build, input_times
+
+    def inputs_current(task, values):
+        """Rebuild when a cached input changes, appears or disappears."""
+        return values.get("inputs") == input_times()
+
+    return {
+        "file_dep": ["reports/report.tex", ".latexmkrc", "src/build_report.py", "src/paper_values.py"],
+        "uptodate": [inputs_current],
+        "targets": [OUTPUT_DIR / "report.pdf"],
+        "actions": [build],
     }

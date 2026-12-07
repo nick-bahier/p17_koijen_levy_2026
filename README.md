@@ -51,7 +51,12 @@ November 17, 2026. It is what the extension is graded against.
    Opus 4.5. All language-model results use the paper's older, cheaper models
    (Gemini 2.5 Flash-Lite and GPT-5 nano) and are compared against the paper's
    results for those models. Tables 4 and 7, which require Opus 4.5, are not
-   replicated.
+   replicated. Google has closed Gemini 2.5 Flash-Lite to new users ("no longer
+   available to new users", December 2026), so we run its successor in the same
+   low-cost tier, `gemini-3.1-flash-lite`, and compare it with the paper's
+   Gemini 2.5 Flash-Lite results on the ordering of systems and the
+   complementarity with the surprise. GPT-5 nano is pinned to the snapshot
+   `gpt-5-nano-2025-08-07`.
 
 **Success criteria.** The replication keeps the paper's ordering of systems
 and the complementarity of the LLM prediction with the surprise, inside the
@@ -96,6 +101,8 @@ transcripts, and a LaTeX distribution (TeX Live or MacTeX) on your path.
 | `create_tables`, `create_figures` | Table 1 and its scorecard, and the validation tables and figure, in `_output/` |
 | `notebook` | Executes the data tour notebook for the ChartBook site |
 | `run_pytest` | Runs the test suite |
+
+To build the report alone, run `doit report`. The PDF is written to `OUTPUT_DIR/report.pdf` (default `_output/report.pdf`).
 
 Run the tests on their own with `pytest`. Tests marked `wrds` read the environment and
 are skipped unless `WRDS_USERNAME` is exported, which is how they run in GitHub Actions:

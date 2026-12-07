@@ -25,6 +25,15 @@ path = "_data/ciq_transcript_events.parquet"
 date_col = "call_utc"
 docs = "Raw pull keeping Capital IQ identifiers (keydevid, companyid). Timestamps are UTC. The earliest creation time across transcript versions is the first time a transcript was usable."
 
+[charts]
+
+[dataframes.lm_scores]
+name = "Earnings call sentiment"
+description = "Net positive word share among positive and negative words in each full call, its prepared remarks, and its Q&A."
+sources = ["clean_events", "Capital IQ transcripts", "Loughran–McDonald master dictionary (1993–2025)"]
+path = "_data/lm_scores.parquet"
+docs = "One row per earnings event. A score is missing when the section has no positive or negative dictionary words."
+
 [dataframes.ibes_statsum_quarterly]
 name = "I/B/E/S quarterly EPS consensus snapshots"
 description = "Monthly consensus snapshots of next-quarter EPS for US firms with the actual EPS and its announcement date attached."
@@ -79,14 +88,14 @@ docs = "Raw pull with standard industrial, standardized, domestic, consolidated 
 
 [dataframes.clean_events]
 name = "Clean earnings events"
-description = "One row per earnings announcement for 2025Q4 and 2026Q3: identifiers, event date and session, reporting week, early or late half, EPS, consensus, coverage, dispersion and transcript timing."
-sources = ["I/B/E/S", "Capital IQ Transcripts", "CRSP/Compustat Merged"]
+description = "One row per earnings announcement for 2025Q4 and 2026Q3: identifiers, event date and session, reporting week, early or late half, EPS, consensus, coverage, dispersion, transcript timing, pre-announcement price, surprise, Fama-French industry and the return legs."
+sources = ["ibes_statsum_quarterly", "ciq_transcript_events", "link_ibes_crsp_link", "link_ciq_gvkey", "link_ccm_link", "crsp_daily", "crsp_vti_daily", "live_prices", "live_vti_daily", "compustat_sic"]
 providers = ["WRDS"]
 license = "Licensed via the university's WRDS subscription; raw and derived data are not committed or redistributed."
 pull_method = "src/clean_events.py, built from the raw pulls above"
 path = "_data/clean_events.parquet"
 date_col = "event_date"
-docs = "Cleaning only, no analysis. Built by src/clean_events.py; each filter's counts are in clean_events_funnel."
+docs = "Cleaning only, no analysis. Built by src/clean_events.py; each filter's counts are in clean_events_funnel. Prices and the return legs (close to close, overnight, intraday, VTI-adjusted, 5-day drift) come from src/event_returns.py."
 
 [dataframes.clean_events_funnel]
 name = "Cleaning funnel"
@@ -148,3 +157,32 @@ pull_method = "src/pull_live_prices.py, yfinance download"
 path = "_data/live_prices.parquet"
 date_col = "date"
 docs = "Used only on security-days that CRSP has not released. ret is the change in the adjusted close; prc and openprc are split-adjusted. The wrds tests compare it with CRSP on shared days."
+
+[dataframes.live_vti_daily]
+name = "Live market proxy (VTI) daily (2026Q3)"
+description = "Yahoo Finance daily bars for VTI in the CRSP layout, used where CRSP has not released the days yet."
+sources = ["Yahoo Finance via yfinance"]
+providers = ["Yahoo Finance"]
+license = "Free data for research use; not committed or redistributed."
+pull_method = "src/pull_live_prices.py, yfinance download"
+path = "_data/live_vti_daily.parquet"
+date_col = "date"
+docs = "ret is the change in the adjusted close. Used only on days that CRSP has not released."
+
+[dataframes.extension_r2_by_week]
+name = "Extension: R² by return leg through the season"
+description = "R² and its 99% bootstrap interval of the earnings surprise and each language model on the close-to-close, overnight, intraday and 5-day drift returns, using every event up to each reporting week."
+sources = ["clean_events", "predictions"]
+providers = ["Derived"]
+license = "Licensed via the university's WRDS subscription; raw and derived data are not committed or redistributed."
+pull_method = "src/extension_by_week.py"
+path = "_data/extension_r2_by_week.parquet"
+docs = "Ranks are taken within the events seen so far, as a live tracker would. A model's rows appear once its prediction logs are committed. Weeks with fewer than 30 events so far are left out."
+
+[charts.extension_r2_by_week]
+name = "Overnight and intraday R² through the season"
+description = "How much of each return leg the earnings surprise and the models explain as the season's reporting weeks come in."
+dataframe = "extension_r2_by_week"
+tags = ["Extension", "Overnight", "Intraday"]
+path = "./_output/extension_r2_by_week.html"
+docs = "One panel per season, one line per return leg, with 99% bootstrap intervals. If a signal explains the overnight return but not the intraday one, the market has priced the call by the open, and a reader who trades after the open gains little from it."

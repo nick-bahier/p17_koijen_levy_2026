@@ -52,7 +52,7 @@ columns from Part 1.
 
 | Column | Meaning |
 |---|---|
-| `event_id`, `permno`, `gvkey`, `ticker`, `ibes_ticker`, `keydevid` | Identifiers (`keydevid` is the Capital IQ call id and replaces `transcript_id`: a call has several transcript versions) |
+| `event_id`, `permno`, `gvkey`, `ticker`, `ibes_ticker`, `keydevid`, `companyid` | Identifiers (`keydevid` and `companyid` identify the Capital IQ call and replace `transcript_id`, since a call has several transcript versions; transcript text is keyed by `event_id` in `ciq_transcripts.parquet`, built by `pull_transcript_text.py`) |
 | `call_time_et`, `transcript_available_at_utc` | When the call happened, and when the transcript reached our source (lag measurement) |
 | `event_date`, `session` | Trading event date (paper Eq. 5), and `pre_open` / `intraday` / `post_close` |
 | `season`, `week`, `half` | `2025Q4` or `2026Q3`, reporting week 1–6, and `early` or `late` (Table 5 split) |
@@ -100,7 +100,7 @@ before the return.
 ## Part 2: Earnings events, Table 1, and data validation
 **Owner:** Apollinaire Abi, `AigleBlanc` (placeholder)
 
-- **Pipeline:** `pull_ibes.py` (consensus and actual EPS), `pull_ciq_transcripts.py` (text, call times, publication times), and `clean_events.py`, which merges everything into `clean_events.parquet` for **both** 2025Q4 and 2026Q3 (cleaning only, no analysis).
+- **Pipeline:** `pull_ibes.py` (consensus and actual EPS), `pull_ciq_transcripts.py` (call times, publication times), `pull_transcript_text.py` (the text of each cleaned event's earliest transcript version, owned by Part 3), and `clean_events.py`, which merges everything into `clean_events.parquet` for **both** 2025Q4 and 2026Q3 (cleaning only, no analysis).
 - **Event construction:** event-date rule, reporting weeks, early/late split, surprise as % of price, coverage, dispersion, and 1%/99% winsorizing.
 - **Replication:** **Table 1** Panels A–C, and the 2026Q3 Table 1 for the update. Counts are tested against `paper_values.py` (1,849 total, 850 in week 5, and 361 / 319 / 300 in Business Equipment / Health / Finance), within a tolerance that allows for I/B/E/S and Capital IQ coverage differing from the paper's Benzinga feed.
 - **Validation (owns the required exhibits; each caption says what the check found and what it means for trusting the results):**
