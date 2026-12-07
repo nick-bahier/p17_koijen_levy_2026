@@ -142,6 +142,20 @@ def task_clean_events():
     }
 
 
+def task_pull_transcript_text():
+    """Pull the transcript text of the cleaned events from WRDS (never committed)."""
+    return {
+        "actions": ["python ./src/pull_transcript_text.py"],
+        "targets": [DATA_DIR / "ciq_transcripts.parquet"],
+        "file_dep": [
+            "./src/pull_transcript_text.py",
+            DATA_DIR / "clean_events.parquet",
+        ],
+        "task_dep": ["config"],
+        "clean": True,
+    }
+
+
 def task_pull_compustat_eps():
     """Pull quarterly EPS from Compustat to reconcile the I/B/E/S actuals."""
     return {
@@ -213,6 +227,29 @@ def task_notebook():
     }
 
 
+def task_predictions():
+    """Rebuild the prediction tables from the committed frozen logs (no API calls).
+
+    The logs in data_manual/predictions/ are file dependencies, so committing a
+    new log reruns this task. New predictions are made only by hand with
+    `python src/predict_llm.py --run ...` (see that file's docstring).
+    """
+    return {
+        "actions": ["python ./src/predict_llm.py"],
+        "file_dep": [
+            "./src/predict_llm.py",
+            "./src/llm_client.py",
+            *Path("./data_manual/predictions").glob("*/*.csv"),
+        ],
+        "targets": [
+            DATA_DIR / "predictions.parquet",
+            DATA_DIR / "summary_lengths.parquet",
+        ],
+        "task_dep": ["config"],
+        "clean": True,
+    }
+
+
 def task_extension_legs():
     """Rerun Tables 2, 5 and 6 on the overnight, intraday and drift returns (extension).
 
@@ -237,21 +274,13 @@ def task_extension_legs():
                 DATA_DIR / "predictions.parquet",
                 *log_paths(number),
             ],
-            "task_dep": ["config"],
+            "task_dep": ["config", "predictions"],
             "clean": True,
         }
 
 
 def task_extension_by_week():
     """Track R² on each return leg through each season's reporting weeks (extension)."""
-    deps = [
-        "./src/extension_by_week.py",
-        "./src/regression.py",
-        "./src/settings.py",
-        DATA_DIR / "clean_events.parquet",
-    ]
-    if (DATA_DIR / "predictions.parquet").exists():
-        deps.append(DATA_DIR / "predictions.parquet")
     return {
         "actions": ["python ./src/extension_by_week.py"],
         "targets": [
@@ -259,8 +288,14 @@ def task_extension_by_week():
             OUTPUT_DIR / "extension_r2_by_week.html",
             OUTPUT_DIR / "extension_r2_by_week.png",
         ],
-        "file_dep": deps,
-        "task_dep": ["config"],
+        "file_dep": [
+            "./src/extension_by_week.py",
+            "./src/regression.py",
+            "./src/settings.py",
+            DATA_DIR / "clean_events.parquet",
+            DATA_DIR / "predictions.parquet",
+        ],
+        "task_dep": ["config", "predictions"],
         "clean": True,
     }
 
