@@ -169,7 +169,10 @@ def real_events():
     """The cleaned events with returns, built from the real pulls."""
     from settings import config
 
-    return pd.read_parquet(config("DATA_DIR") / "clean_events.parquet")
+    events = pd.read_parquet(config("DATA_DIR") / "clean_events.parquet")
+    if "r_cc" not in events:
+        pytest.skip("clean_events.parquet was built before the return columns existed")
+    return events
 
 
 @pytest.mark.wrds

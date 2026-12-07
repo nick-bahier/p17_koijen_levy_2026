@@ -1,10 +1,11 @@
 """Pull Compustat SIC codes and assign each firm its Fama-French 12 industry.
 
 The industry is used for Table 1 Panel A (events by reporting week and industry). The
-SIC code is the Compustat header code (comp.company.sic), and the mapping follows Ken
-French's 12-industry definitions (Siccodes12). The paper labels the money industry "Fin",
-so the labels follow paper_values.FF12_INDUSTRIES. Cached as parquet under DATA_DIR and
-never committed.
+SIC code is the Compustat header code (comp.company.sic), that is, the firm's current
+industry rather than the one on the event date, which is fine for a one-quarter window.
+The mapping follows Ken French's 12-industry definitions (Siccodes12). The paper labels
+the money industry "Fin", so the labels follow paper_values.FF12_INDUSTRIES. Cached as
+parquet under DATA_DIR and never committed.
 """
 
 from pathlib import Path

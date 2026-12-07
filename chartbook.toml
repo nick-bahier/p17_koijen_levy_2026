@@ -136,7 +136,7 @@ providers = ["S&P Global via WRDS"]
 license = "Licensed via the university's WRDS subscription; raw and derived data are not committed or redistributed."
 pull_method = "src/pull_compustat_sic.py, WRDS SQL query"
 path = "_data/compustat_sic.parquet"
-docs = "Raw pull. The industry mapping follows Ken French's Siccodes12 definitions, with the money industry labelled Fin as in the paper."
+docs = "Raw pull. The SIC is the current header code rather than the code on the event date. The industry mapping follows Ken French's Siccodes12 definitions, with the money industry labelled Fin as in the paper."
 
 [dataframes.live_prices]
 name = "Live daily prices (2026Q3)"

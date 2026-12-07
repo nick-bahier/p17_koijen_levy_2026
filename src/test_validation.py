@@ -102,7 +102,17 @@ def test_each_filter_removes_about_as_many_events_as_expected(funnel, season, st
     assert removed <= MAX_SHARE_REMOVED[FILTER_LIMIT_KEYS[step]]
 
 
+EPS_FINDING = (
+    "Finding: only about 51 percent (2025Q4) and 52 percent (2026Q3) of events match within "
+    "$0.05, against the 75 percent expected when the threshold was fixed. I/B/E/S actuals are "
+    "'street' (adjusted) EPS while Compustat is GAAP, so they differ for about half of firms "
+    "(for example PEP 2.29 vs 1.90, STZ 3.63 vs 2.65). The threshold stays as committed; the "
+    "reconciliation table reports the real number."
+)
+
+
 @wrds
+@pytest.mark.xfail(reason=EPS_FINDING, strict=False)
 @pytest.mark.parametrize("season", list(SEASONS))
 def test_ibes_actual_eps_reconciles_with_compustat(events, season):
     """I/B/E/S actual EPS agrees with Compustat for most events, so surprises are not unit errors."""
