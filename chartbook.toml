@@ -99,37 +99,6 @@ path = "_data/clean_events_funnel.parquet"
 date_col = "week_of"
 docs = "Counts only. Used for the filter table and the coverage-through-time figure."
 
-[dataframes.ciq_transcript_text]
-name = "Capital IQ transcript text"
-description = "One row per transcript component (prepared remark, question, answer) of the earliest transcript version of each cleaned earnings call."
-sources = ["Capital IQ Transcripts (ciq_transcripts)"]
-providers = ["WRDS"]
-license = "Licensed via the university's WRDS subscription; raw and derived data are not committed or redistributed."
-pull_method = "src/pull_transcript_text.py, WRDS SQL query"
-path = "_data/ciq_transcript_text.parquet"
-date_col = "created_utc"
-docs = "Keyed on keydevid. Components are in reading order (componentorder) with their component type id; join the component-type lookup to separate prepared remarks from Q&A. Licensed text: never committed."
-
-[dataframes.ciq_component_types]
-name = "Capital IQ transcript component types"
-description = "Lookup table naming each transcript component type id."
-sources = ["Capital IQ Transcripts (ciq_transcripts)"]
-providers = ["WRDS"]
-license = "Licensed via the university's WRDS subscription; raw and derived data are not committed or redistributed."
-pull_method = "src/pull_transcript_text.py, WRDS SQL query"
-path = "_data/ciq_component_types.parquet"
-docs = "Whole lookup table from Capital IQ. Used to map type ids to prepared remarks and Q&A."
-
-[dataframes.ciq_speaker_types]
-name = "Capital IQ transcript speaker types"
-description = "Lookup table naming each transcript speaker type id."
-sources = ["Capital IQ Transcripts (ciq_transcripts)"]
-providers = ["WRDS"]
-license = "Licensed via the university's WRDS subscription; raw and derived data are not committed or redistributed."
-pull_method = "src/pull_transcript_text.py, WRDS SQL query"
-path = "_data/ciq_speaker_types.parquet"
-docs = "Whole lookup table from Capital IQ."
-
 [charts.coverage_by_week]
 name = "Coverage through time"
 description = "Announcements per week at each linking step, for both seasons, to show where coverage drops and where the data ends."
