@@ -69,6 +69,7 @@ def score_calls(events, transcripts, dictionary):
 def compare(events, scores, predictions, number):
     """Compare all signals and return legs on identical events within each panel."""
     systems = {
+        "baseline": [],
         2: ["gemini_full", "gpt5nano_full"],
         5: ["gemini_summary", "gpt5nano_summary"],
         6: ["gemini_summary", *["gemini_gepa_" + loss for loss in LOSSES]],
@@ -82,15 +83,15 @@ def compare(events, scores, predictions, number):
     data[numeric] = (
         data[numeric].replace([np.inf, -np.inf], np.nan).apply(percentile_rank)
     )
-    pred = predictions.loc[
-        (predictions.season == "2025Q4")
-        & ~predictions.live
-        & predictions.system.isin(systems)
-    ]
-    wide = pred.pivot(index="event_id", columns="system", values="prediction")
-    data = data.join(
-        scores.set_index("event_id", verify_integrity=True)[SECTIONS]
-    ).join(wide[systems])
+    data = data.join(scores.set_index("event_id", verify_integrity=True)[SECTIONS])
+    if systems:
+        pred = predictions.loc[
+            (predictions.season == "2025Q4")
+            & ~predictions.live
+            & predictions.system.isin(systems)
+        ]
+        wide = pred.pivot(index="event_id", columns="system", values="prediction")
+        data = data.join(wide[systems])
     data = data.replace([np.inf, -np.inf], np.nan).dropna(
         subset=[*numeric, *systems, *SECTIONS]
     )
@@ -105,7 +106,7 @@ def compare(events, scores, predictions, number):
             [section, "surprise_pct"],
             *[[section, m] for m in systems],
         ]
-    halves = {2: ["all"], 5: ["early", "late"], 6: ["late"]}[number]
+    halves = {"baseline": ["all"], 2: ["all"], 5: ["early", "late"], 6: ["late"]}[number]
     rows = []
     for half in halves:
         sample = data if half == "all" else data[data.half == half]
@@ -146,10 +147,11 @@ def build_scores():
 def build_comparison(number):
     """Write the matched-sample comparison for one paper table."""
     data, out = config("DATA_DIR"), config("OUTPUT_DIR")
-    events, scores, predictions = (
+    events, scores = (
         pd.read_parquet(data / name)
-        for name in ("clean_events.parquet", "lm_scores.parquet", "predictions.parquet")
+        for name in ("clean_events.parquet", "lm_scores.parquet")
     )
+    predictions = None if number == "baseline" else pd.read_parquet(data / "predictions.parquet")
     if number == 6:
         folder = config("MANUAL_DATA_DIR") / "predictions" / "2025Q4"
         logs = [
@@ -161,7 +163,8 @@ def build_comparison(number):
         predictions = pd.concat([predictions, *logs], ignore_index=True)
     result = compare(events, scores, predictions, number)
     out.mkdir(parents=True, exist_ok=True)
-    result.to_csv(out / f"sentiment_table{number}.csv", index=False)
+    stem = "sentiment_baseline" if number == "baseline" else f"sentiment_table{number}"
+    result.to_csv(out / f"{stem}.csv", index=False)
     result.pivot(
         index=["half", "signals"], columns="return", values=["r2", "lo99", "hi99", "n"]
-    ).to_latex(out / f"sentiment_table{number}.tex", float_format="%.3f", escape=True)
+    ).to_latex(out / f"{stem}.tex", float_format="%.3f", escape=True)

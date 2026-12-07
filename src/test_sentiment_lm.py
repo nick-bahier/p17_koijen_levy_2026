@@ -39,7 +39,7 @@ def test_hand_counted_sections(capsys):
 
 @pytest.mark.parametrize(
     "number,expected",
-    [(2, {"all": 30}), (5, {"early": 16, "late": 14}), (6, {"late": 14})],
+    [("baseline", {"all": 30}), (2, {"all": 30}), (5, {"early": 16, "late": 14}), (6, {"late": 14})],
 )
 def test_matched_events(monkeypatch, number, expected):
     """A missing leg or score excludes the same event from every fit in its panel."""
@@ -82,7 +82,7 @@ def test_matched_events(monkeypatch, number, expected):
         ]
     )
     result = compare(
-        events, scores, pd.concat([predictions, predictions.assign(live=True)]), number
+        events, scores, None if number == "baseline" else pd.concat([predictions, predictions.assign(live=True)]), number
     )
     assert result.groupby("half").n.first().to_dict() == expected
     assert result.groupby("half").n.nunique().eq(1).all()

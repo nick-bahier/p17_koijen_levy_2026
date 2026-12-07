@@ -371,6 +371,13 @@ def task_sentiment():
     from sentiment_lm import build_comparison
     from tables56 import LOSSES
 
+    yield {
+        "name": "baseline",
+        "file_dep": [DATA_DIR / "clean_events.parquet", DATA_DIR / "lm_scores.parquet",
+                     "src/sentiment_lm.py", "src/regression.py", "src/settings.py"],
+        "actions": [(build_comparison, ["baseline"])],
+        "targets": [OUTPUT_DIR / f"sentiment_baseline.{ext}" for ext in ("csv", "tex")],
+    }
     folder = config("MANUAL_DATA_DIR") / "predictions" / "2025Q4"
     for number in (2, 5, 6):
         kind = "full" if number == 2 else "summary"
