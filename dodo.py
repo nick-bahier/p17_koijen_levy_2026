@@ -212,6 +212,35 @@ def task_notebook():
     }
 
 
+def task_extension_legs():
+    """Rerun Tables 2, 5 and 6 on the overnight, intraday and drift returns (extension).
+
+    A table is built only once its committed prediction logs exist, so `doit` still runs
+    before the predictions are in.
+    """
+    from extension_legs import build, log_paths
+
+    for number in (2, 5, 6):
+        if not all(path.exists() for path in log_paths(number)):
+            continue
+        stem = f"extension_legs_table{number}_2025Q4"
+        yield {
+            "name": str(number),
+            "actions": [(build, [number])],
+            "targets": [OUTPUT_DIR / f"{stem}.{ext}" for ext in ("csv", "tex")],
+            "file_dep": [
+                "./src/extension_legs.py",
+                "./src/regression.py",
+                "./src/settings.py",
+                DATA_DIR / "clean_events.parquet",
+                DATA_DIR / "predictions.parquet",
+                *log_paths(number),
+            ],
+            "task_dep": ["config"],
+            "clean": True,
+        }
+
+
 def task_run_pytest():
     """Run the test suite and save results to OUTPUT_DIR."""
     test_output = OUTPUT_DIR / "pytest_results.xml"
