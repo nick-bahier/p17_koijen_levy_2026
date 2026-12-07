@@ -52,7 +52,7 @@ columns from Part 1.
 
 | Column | Meaning |
 |---|---|
-| `event_id`, `permno`, `gvkey`, `ticker`, `ibes_ticker`, `transcript_id` | Identifiers |
+| `event_id`, `permno`, `gvkey`, `ticker`, `ibes_ticker`, `keydevid` | Identifiers (`keydevid` is the Capital IQ call id and replaces `transcript_id`: a call has several transcript versions) |
 | `call_time_et`, `transcript_available_at_utc` | When the call happened, and when the transcript reached our source (lag measurement) |
 | `event_date`, `session` | Trading event date (paper Eq. 5), and `pre_open` / `intraday` / `post_close` |
 | `season`, `week`, `half` | `2025Q4` or `2026Q3`, reporting week 1–6, and `early` or `late` (Table 5 split) |
@@ -115,6 +115,7 @@ before the return.
 **CIQ findings (checked on WRDS, 2026-12-05).** These shape the pulls and the update:
 
 - Use `ciq_transcripts.wrds_transcript_detail`, filtered to `keydeveventtypename = 'Earnings Calls'`. Each call has several versions (Spellchecked, Edited, Proofed, EV, Audited), so key on `keydevid` and take the earliest creation time as the moment a transcript first existed.
+- Transcript text is a separate pull, `pull_transcript_text.py`, run after `clean_events` (`doit pull_transcript_text`): one row per component of the **earliest created version** of each call, keyed on `keydevid`, with the component-type and speaker-type lookup tables. Part 3 reads it with `load_transcript_text()` and `assemble_transcripts()`; Part 4 uses the component-type ids to separate prepared remarks from the Q&A.
 - The table has `companyid` but no `gvkey`, so the events need a `companyid` to `gvkey` link before they can be joined to I/B/E/S and CRSP.
 - Coverage runs through **2026-11-14** (2,237 earnings calls in October 2026, 3,328 in November, none in December), not through September as the brief says. But I/B/E/S on WRDS ends on **2026-08-20** (latest snapshot 2026-07-16), so October to December 2026 has no consensus and no surprise. The update therefore uses the latest season both sources cover, July to August 2026 (**2026Q3**), with reporting week 1 anchored to 2026-07-06.
 - WRDS trails real time by about three weeks (latest call Nov 14, latest transcript created Nov 15, checked Dec 5). It cannot supply live transcripts.

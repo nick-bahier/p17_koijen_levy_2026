@@ -39,6 +39,7 @@ MAX_SHARE_REMOVED = {  # largest share of events each filter may remove
     "no_price": 0.03,
     "duplicate": 0.05,
 }
+MIN_SHARE_EVENTS_WITH_TEXT = 0.95  # cleaned events whose transcript text was pulled
 MAX_TRADING_DAYS_WITHOUT_EVENTS = 2  # between the 5th and 95th percentile event dates
 LAG_MAX_NEGATIVE_SHARE = 0.01  # transcripts created before their call
 LAG_MIN_SHARE_WITHIN_24H = (

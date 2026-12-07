@@ -87,6 +87,25 @@ def task_clean_events():
     }
 
 
+def task_pull_transcript_text():
+    """Pull the transcript text of the cleaned events (earliest version) from Capital IQ."""
+    return {
+        "actions": ["python ./src/pull_transcript_text.py"],
+        "targets": [
+            DATA_DIR / "ciq_transcript_text.parquet",
+            DATA_DIR / "ciq_component_types.parquet",
+            DATA_DIR / "ciq_speaker_types.parquet",
+        ],
+        "file_dep": [
+            "./src/pull_transcript_text.py",
+            "./src/settings.py",
+            DATA_DIR / "clean_events.parquet",
+        ],
+        "task_dep": ["config"],
+        "clean": True,
+    }
+
+
 def task_pull_compustat_eps():
     """Pull quarterly EPS from Compustat to reconcile the I/B/E/S actuals."""
     return {
