@@ -21,6 +21,12 @@ If a signal explains the overnight return but not the intraday one, the market h
 the call by the open. For a researcher who can read a transcript before the open but
 trade only after it, the useful part of a model's R² is its intraday R².
 
+The split by call time is clean for the transcript signal but not for the earnings
+surprise. Firms release earnings before the call, usually before the open, and thus for a
+call during trading hours the surprise is already public at the open. Its R² for those
+calls indeed sits in the overnight leg (0.137) and is zero intraday, and thus any intraday
+R² a model has on those calls comes from something other than the surprise.
+
 ## How the legs are built
 
 For each event day, with open $O_t$, close $C_t$ and CRSP total return $R_t$:

@@ -105,3 +105,16 @@ def test_table_layout():
         out = leg_table(events, renamed, number)
         assert set(out["half"]) == set(TABLES[number][1])
         assert set(out["return"]) == set(RETURNS)
+
+
+def test_latex_has_caption_and_label(tmp_path):
+    """The table is a float with a caption that carries the event counts, and a label."""
+    from extension_legs import to_latex
+
+    events, predictions = synthetic()
+    out = leg_table(events, predictions, 2)
+    path = tmp_path / "t.tex"
+    to_latex(out, path, 2)
+    tex = path.read_text()
+    assert "\\caption{Table 2 rerun" in tex and "all calls N = 200" in tex
+    assert "\\label{tab:extension_legs_table2_2025Q4}" in tex

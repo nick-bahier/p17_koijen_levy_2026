@@ -10,7 +10,9 @@ the transcript could trade. This module reruns Tables 2, 5 and 6 on four returns
     drift_5d  the five trading days after the event day
 
 each with the paper's 99% bootstrap interval for R². Calls made during trading hours are
-also reported on their own, since for them the open comes before the news.
+also reported on their own, since for them the open comes before the call. The open does
+not come before the earnings release, which is usually out before the open, so the split
+isolates the transcript signal but not the surprise, whose R² stays in the overnight leg.
 
 Ranks of every return and of the surprise are taken over the whole season first, then the
 sample is split, as in the paper (Eq. 8). Within one table, every cell uses the same
@@ -104,8 +106,28 @@ def leg_table(events, predictions, number, season="2025Q4"):
     return pd.DataFrame(rows)
 
 
-def to_latex(result, path):
-    """One row per (half, calls, signals), one column per return, cells 'R² [lo, hi]'."""
+def caption(result, number, season):
+    """Caption for one table, with the event counts computed from the result."""
+    n = result.groupby(["half", "calls"])["n"].first()
+    counts = "; ".join(
+        ("" if half == "all" else f"{half} half, ")
+        + ", ".join(
+            f"{calls} N = {n[half, calls]:,}" for calls in CALLS if (half, calls) in n
+        )
+        for half in result["half"].unique()
+    )
+    return (
+        f"Table {number} rerun on each return leg, {season}. Cells are R$^2$ with the "
+        f"99 percent bootstrap interval in brackets. Returns and the surprise are ranked "
+        f"over the whole season before the sample is split, and every cell in a group of "
+        f"calls uses the same events ({counts}). Calls during trading hours start after "
+        f"the open, but the earnings release usually comes before it, so the surprise "
+        f"is public at the open for those calls too."
+    )
+
+
+def to_latex(result, path, number, season="2025Q4"):
+    """A LaTeX table float, one row per (half, calls, signals), one column per return."""
     cells = result.assign(
         cell=lambda d: d.apply(
             lambda r: f"{r.r2:.3f} [{r.r2_lo:.3f}, {r.r2_hi:.3f}]", axis=1
@@ -114,7 +136,13 @@ def to_latex(result, path):
     wide = cells.pivot(
         index=["half", "calls", "signals"], columns="return", values="cell"
     ).reindex(columns=list(RETURNS))
-    wide.to_latex(path, escape=True)
+    latex = wide.to_latex(
+        caption=caption(result, number, season),
+        label=f"tab:extension_legs_table{number}_{season}",
+        position="htbp",
+        escape=True,
+    )
+    Path(path).write_text(latex)
 
 
 def build(number, season="2025Q4"):
@@ -125,4 +153,4 @@ def build(number, season="2025Q4"):
     out.mkdir(parents=True, exist_ok=True)
     stem = f"extension_legs_table{number}_{season}"
     result.to_csv(out / f"{stem}.csv", index=False)
-    to_latex(result, out / f"{stem}.tex")
+    to_latex(result, out / f"{stem}.tex", number, season)
