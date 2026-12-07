@@ -38,8 +38,10 @@ def score_calls(events, transcripts, dictionary):
     else:
         keys = ["keydevid", "companyid"]
     calls = events[list(dict.fromkeys(["event_id", *keys]))].merge(
-        transcripts, on=keys, validate="many_to_one", how="left"
+        transcripts, on=keys, validate="one_to_one" if keys == ["event_id"] else "many_to_one", how="left"
     )
+    missing_qa = 0
+    matched = 0
     rows = []
     for call in calls.itertuples():
         text = call.text
@@ -50,12 +52,17 @@ def score_calls(events, transcripts, dictionary):
             if len(parts) == 2:
                 prepared = parts[0] if pd.isna(prepared) else prepared
                 qa = parts[1] if pd.isna(qa) else qa
+        if isinstance(text, str) and text.strip():
+            matched += 1
+            if not isinstance(qa, str) or not qa.strip():
+                missing_qa += 1
         rows.append(
             [
                 call.event_id,
                 *(tone(s, positive, negative) for s in (text, prepared, qa)),
             ]
         )
+    print(f"Missing Q&A text in {missing_qa} of {matched} matched calls.")
     return pd.DataFrame(rows, columns=["event_id", *SECTIONS])
 
 

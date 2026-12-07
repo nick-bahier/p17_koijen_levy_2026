@@ -7,7 +7,7 @@ import pytest
 from sentiment_lm import RETURNS, SECTIONS, compare, score_calls
 
 
-def test_hand_counted_sections():
+def test_hand_counted_sections(capsys):
     """Two positive and one negative word give a full-call tone of one third."""
     events = pd.DataFrame({"event_id": [1, 2, 3, 4]})
     calls = pd.DataFrame(
@@ -30,6 +30,7 @@ def test_hand_counted_sections():
         }
     )
     scores = score_calls(events, calls, dictionary).set_index("event_id")
+    assert "Missing Q&A text in 1 of 3 matched calls." in capsys.readouterr().out
     np.testing.assert_allclose(scores.loc[1], [1 / 3, 1, -1])
     assert scores.loc[2, "full"] == 1 and scores.loc[2, ["prepared", "qa"]].isna().all()
     assert scores.loc[3, "prepared"] == 0 and np.isnan(scores.loc[3, "qa"])
