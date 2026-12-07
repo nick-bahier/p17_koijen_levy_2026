@@ -48,6 +48,9 @@ MODELS = {
 
 MAX_ATTEMPTS = 5
 BACKOFF_SECONDS = 2.0
+# Without a timeout a stalled connection blocks its worker for ever and the
+# season run never finishes. A timed-out call is retried like any other failure.
+REQUEST_TIMEOUT_SECONDS = 300
 
 
 @dataclass
@@ -105,11 +108,15 @@ def _client(provider):
     """Build an API client from the keys in ``.env``."""
     if provider == "google":
         from google import genai
+        from google.genai import types
 
-        return genai.Client(api_key=config("GEMINI_API_KEY"))
+        return genai.Client(
+            api_key=config("GEMINI_API_KEY"),
+            http_options=types.HttpOptions(timeout=REQUEST_TIMEOUT_SECONDS * 1000),
+        )
     from openai import OpenAI
 
-    return OpenAI(api_key=config("OPENAI_API_KEY"))
+    return OpenAI(api_key=config("OPENAI_API_KEY"), timeout=REQUEST_TIMEOUT_SECONDS)
 
 
 _CLIENTS = {}
