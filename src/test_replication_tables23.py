@@ -230,6 +230,12 @@ def test_gemini_summaries_preserve_signal():
 @pytest.mark.wrds
 @pytest.mark.parametrize("model", MODELS)
 def test_summaries_about_28x_shorter(model):
-    ratio = median_compression_ratio(load_summary_lengths(), model)
+    lengths = load_summary_lengths()
+    in_sample = (lengths["season"] == REPLICATION_SEASON) & (lengths["model"] == model)
+    if not in_sample.any():
+        # The file exists as soon as `doit` runs, even with no prediction logs yet.
+        # An empty sample has no median to test; the bounds apply once summaries exist.
+        pytest.skip(f"no {REPLICATION_SEASON} summaries logged for {model} yet")
+    ratio = median_compression_ratio(lengths, model)
     msg = compression_out_of_bounds(ratio)
     assert msg is None, f"{model}: {msg}"
