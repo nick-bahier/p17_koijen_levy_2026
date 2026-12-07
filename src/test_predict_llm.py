@@ -101,6 +101,29 @@ def test_build_tables_from_empty_logs(tmp_path, monkeypatch):
     assert pd.read_parquet(tmp_path / "data" / "predictions.parquet").empty
 
 
+def test_seasons_match_the_cleaned_events():
+    # The prediction logs are keyed by season name, so it must be the name that
+    # clean_events.py writes; a mismatch would silently select no events.
+    import clean_events
+
+    assert predict_llm.SEASONS == list(clean_events.SEASONS)
+
+
+def test_events_are_joined_to_text_on_event_id(tmp_path, monkeypatch):
+    monkeypatch.setattr(predict_llm, "DATA_DIR", tmp_path)
+    pd.DataFrame(
+        {"event_id": ["a", "b", "c"],
+         "season": ["2025Q4", "2025Q4", "2026Q3"],
+         "event_date": pd.to_datetime(["2025-10-30", "2025-10-31", "2026-07-20"])}
+    ).to_parquet(tmp_path / "clean_events.parquet")  # fmt: skip
+    pd.DataFrame(
+        {"event_id": ["a", "c"], "text": ["call a", "call c"], "qa": ["", ""]}
+    ).to_parquet(tmp_path / "ciq_transcripts.parquet")
+    out = predict_llm.load_events_with_text("2025Q4")
+    # "b" has no transcript and "c" is in the other season.
+    assert out[["event_id", "text"]].values.tolist() == [["a", "call a"]]
+
+
 def test_live_mode_keeps_only_events_before_their_open():
     # A live log must never contain an event whose return had started to form.
     events = pd.DataFrame(
@@ -140,13 +163,13 @@ def test_live_mode_drops_a_reply_that_returns_after_the_open(tmp_path, monkeypat
     monkeypatch.setattr(llm_client, "call_llm", fake_call_llm)
     system = predict_llm.SYSTEMS[0]
     assert system.endswith("_full")
-    predict_llm.predict("2026Q4", system, workers=1, live=True)
+    predict_llm.predict("2026Q3", system, workers=1, live=True)
 
-    log = predict_llm.load_log(predict_llm.log_path("2026Q4", system, live=True))
+    log = predict_llm.load_log(predict_llm.log_path("2026Q3", system, live=True))
     assert list(log["event_id"]) == ["on_time"]
     # The same replies are both kept outside live mode: the check is live-only.
-    predict_llm.predict("2026Q4", system, workers=1, live=False)
-    log = predict_llm.load_log(predict_llm.log_path("2026Q4", system, live=False))
+    predict_llm.predict("2026Q3", system, workers=1, live=False)
+    log = predict_llm.load_log(predict_llm.log_path("2026Q3", system, live=False))
     assert sorted(log["event_id"]) == ["late", "on_time"]
 
 

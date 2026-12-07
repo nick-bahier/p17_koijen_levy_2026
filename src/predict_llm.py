@@ -23,7 +23,7 @@ committed logs. API calls happen only with ``--run``:
 
     python src/predict_llm.py                                    # rebuild tables
     python src/predict_llm.py --run --season 2025Q4 --system gemini_full --limit 20
-    python src/predict_llm.py --run --live --season 2026Q4 --system gemini_full
+    python src/predict_llm.py --run --live --season 2026Q3 --system gemini_full
 
 Live mode (the update) writes to ``data_manual/predictions/<season>_live/`` and
 only scores events whose event-day open is still in the future. Each reply is
@@ -33,10 +33,14 @@ and returns at 9:31 never reaches the live log. Every row in a live log is
 therefore a genuine out-of-sample prediction. A validation test re-checks the
 committed log; committing it right after the run timestamps it in Git history.
 
-Inputs (built by Part 2): ``DATA_DIR/clean_events.parquet`` (``event_id``,
-``transcript_id``, ``season``, ``event_date``) and ``DATA_DIR/ciq_transcripts.parquet``
-(``transcript_id``, ``text``). Outputs: ``DATA_DIR/predictions.parquet`` and
-``DATA_DIR/summary_lengths.parquet``.
+Inputs: ``DATA_DIR/clean_events.parquet`` (``event_id``, ``season``,
+``event_date``; built by ``clean_events.py``) and ``DATA_DIR/ciq_transcripts.parquet``
+(``event_id``, ``text``; built by ``pull_transcript_text.py``). Outputs:
+``DATA_DIR/predictions.parquet`` and ``DATA_DIR/summary_lengths.parquet``.
+
+Seasons are the ones defined in ``settings.py``: the replication season 2025Q4
+and the update season 2026Q3 (July to August 2026, the latest season for which
+both I/B/E/S and Capital IQ have data on WRDS).
 """
 
 import argparse
@@ -47,7 +51,7 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 
 import llm_client
-from settings import MARKET_OPEN_ET, config
+from settings import FIRST_REPORTING_MONDAY, MARKET_OPEN_ET, config
 
 DATA_DIR = config("DATA_DIR")
 MANUAL_DATA_DIR = config("MANUAL_DATA_DIR")
@@ -57,7 +61,7 @@ SUMMARY_DIR = DATA_DIR / "summaries"  # summary text: git-ignored, never committ
 PREDICT_PROMPT = "predict_v1"
 SUMMARIZE_PROMPT = "summarize_v1"
 SYSTEMS = [f"{m}_{kind}" for m in llm_client.MODELS for kind in ("full", "summary")]
-SEASONS = ["2025Q4", "2026Q4"]
+SEASONS = list(FIRST_REPORTING_MONDAY)  # ["2025Q4", "2026Q3"], from settings.py
 FLUSH_EVERY = 25  # rows; bounds what a crash can lose
 ET = ZoneInfo("America/New_York")
 
@@ -119,9 +123,9 @@ def load_events_with_text(season):
     events = pd.read_parquet(DATA_DIR / "clean_events.parquet")
     events = events[events["season"] == season]
     text = pd.read_parquet(
-        DATA_DIR / "ciq_transcripts.parquet", columns=["transcript_id", "text"]
+        DATA_DIR / "ciq_transcripts.parquet", columns=["event_id", "text"]
     )
-    merged = events.merge(text, on="transcript_id", how="inner")
+    merged = events.merge(text, on="event_id", how="inner", validate="one_to_one")
     return merged[["event_id", "event_date", "text"]]
 
 

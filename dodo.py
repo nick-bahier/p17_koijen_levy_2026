@@ -87,6 +87,20 @@ def task_clean_events():
     }
 
 
+def task_pull_transcript_text():
+    """Pull the transcript text of the cleaned events from WRDS (never committed)."""
+    return {
+        "actions": ["python ./src/pull_transcript_text.py"],
+        "targets": [DATA_DIR / "ciq_transcripts.parquet"],
+        "file_dep": [
+            "./src/pull_transcript_text.py",
+            DATA_DIR / "clean_events.parquet",
+        ],
+        "task_dep": ["config"],
+        "clean": True,
+    }
+
+
 def task_pull_compustat_eps():
     """Pull quarterly EPS from Compustat to reconcile the I/B/E/S actuals."""
     return {
