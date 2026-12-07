@@ -29,6 +29,135 @@ def task_config():
     }
 
 
+def task_pull_ciq_transcripts():
+    """Pull Capital IQ earnings-call metadata from WRDS."""
+    return {
+        "actions": ["python ./src/pull_ciq_transcripts.py"],
+        "targets": [DATA_DIR / "ciq_transcript_events.parquet"],
+        "file_dep": ["./src/pull_ciq_transcripts.py", "./src/settings.py"],
+        "task_dep": ["config"],
+        "clean": True,
+    }
+
+
+def task_pull_ibes():
+    """Pull quarterly I/B/E/S consensus snapshots and actual EPS from WRDS."""
+    return {
+        "actions": ["python ./src/pull_ibes.py"],
+        "targets": [DATA_DIR / "ibes_statsum_quarterly.parquet"],
+        "file_dep": ["./src/pull_ibes.py", "./src/settings.py"],
+        "task_dep": ["config"],
+        "clean": True,
+    }
+
+
+def task_pull_links():
+    """Pull the I/B/E/S-CRSP, CIQ-gvkey and CRSP-Compustat identifier links."""
+    return {
+        "actions": ["python ./src/pull_links.py"],
+        "targets": [
+            DATA_DIR / f"link_{name}.parquet"
+            for name in ("ibes_crsp_link", "ciq_gvkey", "ccm_link")
+        ],
+        "file_dep": ["./src/pull_links.py", "./src/settings.py"],
+        "task_dep": ["config"],
+        "clean": True,
+    }
+
+
+def task_clean_events():
+    """Link the pulled sources and build the tidy event dataset and its filter funnel."""
+    return {
+        "actions": ["python ./src/clean_events.py"],
+        "targets": [
+            DATA_DIR / "clean_events.parquet",
+            DATA_DIR / "clean_events_funnel.parquet",
+        ],
+        "file_dep": [
+            "./src/clean_events.py",
+            "./src/settings.py",
+            DATA_DIR / "ciq_transcript_events.parquet",
+            DATA_DIR / "ibes_statsum_quarterly.parquet",
+            DATA_DIR / "link_ibes_crsp_link.parquet",
+            DATA_DIR / "link_ciq_gvkey.parquet",
+            DATA_DIR / "link_ccm_link.parquet",
+        ],
+        "task_dep": ["config"],
+        "clean": True,
+    }
+
+
+def task_pull_compustat_eps():
+    """Pull quarterly EPS from Compustat to reconcile the I/B/E/S actuals."""
+    return {
+        "actions": ["python ./src/pull_compustat_eps.py"],
+        "targets": [DATA_DIR / "compustat_eps.parquet"],
+        "file_dep": ["./src/pull_compustat_eps.py", "./src/settings.py"],
+        "task_dep": ["config"],
+        "clean": True,
+    }
+
+
+def task_create_tables():
+    """Write the validation tables (funnel, transcript lag, EPS reconciliation) as LaTeX."""
+    seasons = ["2025Q4", "2026Q3"]
+    tables = ["table_funnel", "table_lag", "table_eps_reconciliation"]
+    return {
+        "actions": ["python ./src/create_tables.py"],
+        "targets": [OUTPUT_DIR / f"{t}_{s}.tex" for t in tables for s in seasons],
+        "file_dep": [
+            "./src/create_tables.py",
+            "./src/validation.py",
+            "./src/tolerances.py",
+            "./src/clean_events.py",
+            "./src/paper_values.py",
+            DATA_DIR / "clean_events.parquet",
+            DATA_DIR / "clean_events_funnel.parquet",
+            DATA_DIR / "compustat_eps.parquet",
+        ],
+        "task_dep": ["config"],
+        "clean": True,
+    }
+
+
+def task_create_figures():
+    """Draw the coverage-through-time figure (PNG for the report, HTML for the site)."""
+    return {
+        "actions": ["python ./src/create_figures.py"],
+        "targets": [
+            OUTPUT_DIR / "coverage_by_week.png",
+            OUTPUT_DIR / "coverage_by_week.html",
+        ],
+        "file_dep": [
+            "./src/create_figures.py",
+            "./src/clean_events.py",
+            DATA_DIR / "clean_events_funnel.parquet",
+        ],
+        "task_dep": ["config"],
+        "clean": True,
+    }
+
+
+def task_notebook():
+    """Execute the data tour notebook so ChartBook can show it with its outputs."""
+    name = "01_clean_events_tour"
+    output = OUTPUT_DIR / f"{name}.ipynb"
+    return {
+        "actions": [
+            f"jupytext --to ipynb --execute --output {output} ./src/{name}.ipynb.py"
+        ],
+        "targets": [output],
+        "file_dep": [
+            f"./src/{name}.ipynb.py",
+            "./src/create_tables.py",
+            DATA_DIR / "clean_events.parquet",
+            DATA_DIR / "clean_events_funnel.parquet",
+        ],
+        "task_dep": ["config"],
+        "clean": True,
+    }
+
+
 def task_predictions():
     """Rebuild the prediction tables from the committed frozen logs (no API calls).
 
