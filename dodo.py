@@ -98,9 +98,10 @@ def task_pull_live_prices():
             DATA_DIR / "live_prices.parquet",
             DATA_DIR / "live_vti_daily.parquet",
         ],
+        # clean_events.py is left out on purpose, so editing it does not re-download
+        # every Yahoo price.
         "file_dep": [
             "./src/pull_live_prices.py",
-            "./src/clean_events.py",
             "./src/settings.py",
             DATA_DIR / "ibes_statsum_quarterly.parquet",
             DATA_DIR / "link_ibes_crsp_link.parquet",
