@@ -165,6 +165,10 @@ def build_comparison(number):
     out.mkdir(parents=True, exist_ok=True)
     stem = "sentiment_baseline" if number == "baseline" else f"sentiment_table{number}"
     result.to_csv(out / f"{stem}.csv", index=False)
-    result.pivot(
-        index=["half", "signals"], columns="return", values=["r2", "lo99", "hi99", "n"]
-    ).to_latex(out / f"{stem}.tex", float_format="%.3f", escape=True)
+    result["estimate"] = [
+        f"{row.r2:.3f} [{row.lo99:.3f}, {row.hi99:.3f}]" for row in result.itertuples()
+    ]
+    display = result.pivot(index=["half", "signals", "n"], columns="return", values="estimate")
+    display[RETURNS].rename(columns=dict(zip(RETURNS, ["Daily", "Overnight", "Intraday"]))).to_latex(
+        out / f"{stem}.tex", escape=True
+    )
