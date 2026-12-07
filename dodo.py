@@ -303,9 +303,7 @@ def task_tables56():
     baseline_logs = [
         folder / f"{model}_summary.csv" for model in ("gemini", "gpt5nano")
     ]
-    if not all(path.is_file() for path in inputs) and not all(
-        path.is_file() for path in baseline_logs
-    ):
+    if not all(path.is_file() for path in baseline_logs):
         return
 
     for number in (5, 6):
