@@ -332,3 +332,80 @@ def task_tables56():
             "targets": targets,
             "actions": [(build, [number, season])],
         }
+
+
+def task_lm_dictionary():
+    """Fetch the authors' dictionary once."""
+    from pull_lm_dictionary import pull_dictionary
+
+    return {
+        "file_dep": ["src/pull_lm_dictionary.py"],
+        "targets": [DATA_DIR / "lm_dictionary.parquet"],
+        "actions": [pull_dictionary],
+    }
+
+
+def task_lm_scores():
+    """Score transcripts using the cached dictionary."""
+    from sentiment_lm import build_scores
+
+    return {
+        "file_dep": [
+            "src/sentiment_lm.py",
+            *[
+                DATA_DIR / name
+                for name in (
+                    "ciq_transcripts.parquet",
+                    "lm_dictionary.parquet",
+                    "clean_events.parquet",
+                )
+            ],
+        ],
+        "actions": [build_scores],
+        "targets": [DATA_DIR / "lm_scores.parquet"],
+    }
+
+
+def task_sentiment():
+    """Compare sentiment with the paper's systems on each return leg."""
+    from sentiment_lm import build_comparison
+    from tables56 import LOSSES
+
+    yield {
+        "name": "baseline",
+        "file_dep": [DATA_DIR / "clean_events.parquet", DATA_DIR / "lm_scores.parquet",
+                     "src/sentiment_lm.py", "src/regression.py", "src/settings.py"],
+        "actions": [(build_comparison, ["baseline"])],
+        "targets": [OUTPUT_DIR / f"sentiment_baseline.{ext}" for ext in ("csv", "tex")],
+    }
+    folder = config("MANUAL_DATA_DIR") / "predictions" / "2025Q4"
+    for number in (2, 5, 6):
+        kind = "full" if number == 2 else "summary"
+        logs = [folder / f"{model}_{kind}.csv" for model in ("gemini", "gpt5nano")]
+        if number == 6:
+            logs.extend(folder / f"gemini_gepa_{loss}.csv" for loss in LOSSES)
+        if not all(path.is_file() for path in logs):
+            continue
+        deps = [
+            DATA_DIR / name
+            for name in (
+                "clean_events.parquet",
+                "lm_scores.parquet",
+                "predictions.parquet",
+            )
+        ]
+        yield {
+            "name": str(number),
+            "file_dep": [
+                *deps,
+                *logs,
+                "src/sentiment_lm.py",
+                "src/regression.py",
+                "src/settings.py",
+                "src/tables56.py",
+            ],
+            "actions": [(build_comparison, [number])],
+            "targets": [
+                OUTPUT_DIR / f"sentiment_table{number}.{ext}" for ext in ("csv", "tex")
+            ],
+        }
