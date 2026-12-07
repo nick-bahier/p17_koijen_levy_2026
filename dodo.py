@@ -242,6 +242,69 @@ def task_extension_legs():
         }
 
 
+def task_extension_by_week():
+    """Track R² on each return leg through each season's reporting weeks (extension)."""
+    deps = [
+        "./src/extension_by_week.py",
+        "./src/regression.py",
+        "./src/settings.py",
+        DATA_DIR / "clean_events.parquet",
+    ]
+    if (DATA_DIR / "predictions.parquet").exists():
+        deps.append(DATA_DIR / "predictions.parquet")
+    return {
+        "actions": ["python ./src/extension_by_week.py"],
+        "targets": [
+            DATA_DIR / "extension_r2_by_week.parquet",
+            OUTPUT_DIR / "extension_r2_by_week.html",
+            OUTPUT_DIR / "extension_r2_by_week.png",
+        ],
+        "file_dep": deps,
+        "task_dep": ["config"],
+        "clean": True,
+    }
+
+
+def registered_files():
+    """Every dataframe, chart and notebook file chartbook.toml registers."""
+    import tomllib
+
+    with open("chartbook.toml", "rb") as f:
+        manifest = tomllib.load(f)
+    # Resolved, so they match the absolute targets of the tasks that build them.
+    return [
+        Path(entry["path"]).resolve()
+        for kind in ("dataframes", "charts", "notebooks")
+        for entry in manifest.get(kind, {}).values()
+        if "path" in entry
+    ]
+
+
+def task_site():
+    """Build the ChartBook site into docs/ once every registered file exists."""
+    import os
+
+    from doit.action import CmdAction
+
+    # CHARTBOOK_TRUST lets this build run without the interactive trust prompt.
+    build = CmdAction(
+        "chartbook docs build -f", env={**os.environ, "CHARTBOOK_TRUST": "all"}
+    )
+    return {
+        "actions": [build],
+        "targets": ["./docs/index.html"],
+        "file_dep": [
+            "./chartbook.toml",
+            "./README.md",
+            *Path("./docs_src").rglob("*.md"),
+            *registered_files(),
+        ],
+        "task_dep": ["config"],
+        "clean": True,
+        "verbosity": 2,
+    }
+
+
 def task_run_pytest():
     """Run the test suite and save results to OUTPUT_DIR."""
     test_output = OUTPUT_DIR / "pytest_results.xml"
