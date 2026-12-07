@@ -365,6 +365,37 @@ def task_run_pytest():
     }
 
 
+def task_tables23():
+    """Build Tables 2 and 3 for each season whose four frozen prediction logs exist."""
+    from tables23 import RESULTS_FILE, SYSTEMS, build, output_dir
+
+    for season in ("2025Q4", "2026Q3"):
+        folder = config("MANUAL_DATA_DIR") / "predictions" / season
+        logs = [folder / f"{system}.csv" for system in SYSTEMS]
+        if not all(path.is_file() for path in logs):
+            continue
+        output = output_dir(season)
+        yield {
+            "name": season,
+            "actions": [(build, [season])],
+            "file_dep": [
+                "src/tables23.py",
+                "src/regression.py",
+                "src/paper_values.py",
+                "src/settings.py",
+                DATA_DIR / "clean_events.parquet",
+                DATA_DIR / "predictions.parquet",
+            ],
+            "targets": [
+                output / RESULTS_FILE,
+                output / "table2.tex",
+                output / "table3.tex",
+            ],
+            "task_dep": ["config"],
+            "clean": True,
+        }
+
+
 def task_tables56():
     """Build each replication table when its frozen inputs exist."""
     from doit import get_var
