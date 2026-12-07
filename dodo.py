@@ -20,23 +20,6 @@ DATA_DIR = config("DATA_DIR")
 OUTPUT_DIR = config("OUTPUT_DIR")
 
 
-def task_report():
-    """Compile the project report into the configured output directory."""
-    source = Path("reports/report.tex")
-    target = OUTPUT_DIR / "report.pdf"
-
-    def compile_report():
-        """Run LaTeX and stop on the first compilation error."""
-        target.parent.mkdir(parents=True, exist_ok=True)
-        subprocess.run(
-            ["latexmk", "-pdf", "-halt-on-error", "-interaction=nonstopmode",
-             f"-outdir={target.parent}", str(source)],
-            check=True,
-        )
-
-    return {"file_dep": [source, ".latexmkrc"], "targets": [target], "actions": [compile_report]}
-
-
 def task_config():
     """Create empty directories for data and output if they don't exist."""
     return {
@@ -285,4 +268,19 @@ def task_run_pytest():
         "task_dep": ["config"],
         "clean": True,
         "verbosity": 2,
+    }
+
+def task_report():
+    """Build the report with the current data, tables and figures."""
+    from build_report import build, input_times
+
+    def inputs_current(task, values):
+        """Rebuild when a cached input changes, appears or disappears."""
+        return values.get("inputs") == input_times()
+
+    return {
+        "file_dep": ["reports/report.tex", ".latexmkrc", "src/build_report.py", "src/paper_values.py"],
+        "uptodate": [inputs_current],
+        "targets": [OUTPUT_DIR / "report.pdf"],
+        "actions": [build],
     }
