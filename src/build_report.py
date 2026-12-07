@@ -122,7 +122,7 @@ def paper_comparison(results):
             model, _, joint = row.spec.partition("+")
             name = MODEL_NAMES.get(model, "surprise alone") + (" with surprise" if joint else "")
             outside.append(f"Table {row.table} {name} "
-                           f"({row.r2:.3f} against [{lo:.2f}, {hi:.2f}])")
+                           f"({row.r2:.4f} against [{lo:.2f}, {hi:.2f}])")
     text = (f"Of the {len(results)} $R^2$ values in Tables 2 and 3, {len(results) - len(outside)} "
             "lie inside the paper's 99 percent bootstrap interval for the same cell.")
     if outside:

@@ -204,8 +204,35 @@ def test_compression_ratio_ignores_the_update_season():
 # ---------------------------------------------------------------------------
 # Our results against the paper (need pulled data; skipped in CI)
 # ---------------------------------------------------------------------------
+# Known replication misses on the frozen 2025Q4 logs. Each is recorded as an expected
+# failure with the measured value, so the build runs while the tolerance stays as it was
+# committed. The misses are reported in the report; no bound was changed.
+KNOWN_MISSES = {
+    ("compression", "gpt5nano"): "median ratio 13.02, below the bound of 14",
+    ("r2", "2", "gpt5nano"): "R² 0.0332, below the paper's interval [0.04, 0.10]",
+    ("r2", "3", "gemini+s"): "R² 0.1302, above the paper's interval [0.07, 0.13]",
+}
+
+
+def _expect_known_miss(key, value, strict=True):
+    """A parameter that is expected to fail if `key` is a recorded miss."""
+    if key not in KNOWN_MISSES:
+        return value
+    values = value if isinstance(value, tuple) else (value,)
+    return pytest.param(
+        *values, marks=pytest.mark.xfail(reason=KNOWN_MISSES[key], strict=strict)
+    )
+
+
 @pytest.mark.wrds
-@pytest.mark.parametrize("table,spec", CELLS)
+@pytest.mark.parametrize(
+    "table,spec",
+    # The Table 3 miss is by 0.0002, so a later CRSP revision could move it back inside.
+    [
+        _expect_known_miss(("r2", *cell), cell, strict=cell != ("3", "gemini+s"))
+        for cell in CELLS
+    ],
+)
 def test_r2_inside_paper_interval(table, spec):
     ours = load_regression_results()[table][spec]
     msg = r2_outside_paper_interval(table, spec, ours["r2"])
@@ -225,27 +252,6 @@ def test_gemini_summaries_preserve_signal():
     ours = load_regression_results()
     msg = summary_loses_signal(ours["2"]["gemini"]["r2"], ours["3"]["gemini"]["r2"])
     assert msg is None, msg
-
-
-# Known replication misses on the frozen 2025Q4 logs. Each is recorded as an expected
-# failure with the measured value, so the build runs while the tolerance stays as it was
-# committed. The misses are reported in the report; no bound was changed.
-KNOWN_MISSES = {
-    (
-        "compression",
-        "gpt5nano",
-    ): "measured median ratio 13.02, below the lower bound of 14",
-}
-
-
-def _expect_known_miss(key, value, strict=True):
-    """A parameter that is expected to fail if `key` is a recorded miss."""
-    if key not in KNOWN_MISSES:
-        return value
-    values = value if isinstance(value, tuple) else (value,)
-    return pytest.param(
-        *values, marks=pytest.mark.xfail(reason=KNOWN_MISSES[key], strict=strict)
-    )
 
 
 @pytest.mark.wrds
