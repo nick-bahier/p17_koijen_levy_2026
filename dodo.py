@@ -65,6 +65,51 @@ def task_pull_links():
     }
 
 
+def task_pull_crsp_daily():
+    """Pull CRSP daily prices and returns for every security and for the market proxy."""
+    return {
+        "actions": ["python ./src/pull_crsp_daily.py"],
+        "targets": [
+            DATA_DIR / "crsp_daily.parquet",
+            DATA_DIR / "crsp_vti_daily.parquet",
+        ],
+        "file_dep": ["./src/pull_crsp_daily.py", "./src/settings.py"],
+        "task_dep": ["config"],
+        "clean": True,
+    }
+
+
+def task_pull_compustat_sic():
+    """Pull Compustat SIC codes, used for the Fama-French 12 industries."""
+    return {
+        "actions": ["python ./src/pull_compustat_sic.py"],
+        "targets": [DATA_DIR / "compustat_sic.parquet"],
+        "file_dep": ["./src/pull_compustat_sic.py", "./src/settings.py"],
+        "task_dep": ["config"],
+        "clean": True,
+    }
+
+
+def task_pull_live_prices():
+    """Pull free daily prices for the 2026Q3 update season, which CRSP may not cover yet."""
+    return {
+        "actions": ["python ./src/pull_live_prices.py"],
+        "targets": [
+            DATA_DIR / "live_prices.parquet",
+            DATA_DIR / "live_vti_daily.parquet",
+        ],
+        "file_dep": [
+            "./src/pull_live_prices.py",
+            "./src/clean_events.py",
+            "./src/settings.py",
+            DATA_DIR / "ibes_statsum_quarterly.parquet",
+            DATA_DIR / "link_ibes_crsp_link.parquet",
+        ],
+        "task_dep": ["config"],
+        "clean": True,
+    }
+
+
 def task_clean_events():
     """Link the pulled sources and build the tidy event dataset and its filter funnel."""
     return {
@@ -81,6 +126,15 @@ def task_clean_events():
             DATA_DIR / "link_ibes_crsp_link.parquet",
             DATA_DIR / "link_ciq_gvkey.parquet",
             DATA_DIR / "link_ccm_link.parquet",
+            "./src/event_returns.py",
+            "./src/pull_compustat_sic.py",
+            "./src/pull_crsp_daily.py",
+            "./src/pull_live_prices.py",
+            DATA_DIR / "compustat_sic.parquet",
+            DATA_DIR / "crsp_daily.parquet",
+            DATA_DIR / "crsp_vti_daily.parquet",
+            DATA_DIR / "live_prices.parquet",
+            DATA_DIR / "live_vti_daily.parquet",
         ],
         "task_dep": ["config"],
         "clean": True,
