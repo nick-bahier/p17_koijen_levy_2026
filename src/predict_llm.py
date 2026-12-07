@@ -162,20 +162,39 @@ def append_rows(path, rows):
 # API runs (only with --run)
 # ---------------------------------------------------------------------------
 def _run_parallel(tasks, worker, path, workers):
-    """Run ``worker`` over ``tasks`` in threads, flushing finished rows to ``path``."""
-    rows, done = [], 0
+    """Run ``worker`` over ``tasks`` in threads, flushing finished rows to ``path``.
+
+    A call that still fails after the wrapper's retries is reported and skipped,
+    not raised: its event is simply absent from the log, so the next run retries
+    it. Raising would discard paid-for replies that had not been flushed yet.
+    """
+    rows, done, failed = [], 0, 0
     with ThreadPoolExecutor(max_workers=workers) as pool:
         futures = [pool.submit(worker, *t) for t in tasks]
-        for future in as_completed(futures):
-            row = future.result()
-            if row is not None:  # None: a live reply that came back after the open
-                rows.append(row)
-            done += 1
-            if len(rows) >= FLUSH_EVERY:
-                append_rows(path, rows)
-                rows = []
-                print(f"  {done}/{len(tasks)} done")
-    append_rows(path, rows)
+        try:
+            for future in as_completed(futures):
+                done += 1
+                try:
+                    row = future.result()
+                except Exception as exc:  # noqa: BLE001 (any API error; reported)
+                    failed += 1
+                    print(f"  call failed, left for the next run: {exc!r:.200}")
+                    continue
+                if row is not None:  # None: a live reply that came back after the open
+                    rows.append(row)
+                if len(rows) >= FLUSH_EVERY:
+                    append_rows(path, rows)
+                    rows = []
+                    print(f"  {done}/{len(tasks)} done")
+        finally:
+            # Also reached on Ctrl-C: keep what was paid for, stop what has not started.
+            append_rows(path, rows)
+            for future in futures:
+                future.cancel()
+    if failed:
+        print(
+            f"  {failed} of {len(tasks)} calls failed; rerun the same command to retry"
+        )
 
 
 def summarize(season, model, events, workers, live=False):

@@ -124,6 +124,21 @@ def test_events_are_joined_to_text_on_event_id(tmp_path, monkeypatch):
     assert out[["event_id", "text"]].values.tolist() == [["a", "call a"]]
 
 
+def test_a_failed_call_does_not_lose_the_other_replies(tmp_path):
+    # One event fails for good (after the wrapper's retries). The replies that were
+    # paid for must still reach the log, and the failed event must be absent so the
+    # next run retries it.
+    def worker(event_id, text):
+        if event_id == "bad":
+            raise RuntimeError("server error")
+        return {"event_id": event_id, "prediction": 1.0}
+
+    path = tmp_path / "log.csv"
+    tasks = [("a", ""), ("bad", ""), ("b", "")]
+    predict_llm._run_parallel(tasks, worker, path, workers=1)
+    assert sorted(pd.read_csv(path)["event_id"]) == ["a", "b"]
+
+
 def test_live_mode_keeps_only_events_before_their_open():
     # A live log must never contain an event whose return had started to form.
     events = pd.DataFrame(
