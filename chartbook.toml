@@ -32,6 +32,7 @@ name = "Earnings call sentiment"
 description = "Net positive word share among positive and negative words in each full call, its prepared remarks, and its Q&A."
 sources = ["clean_events", "Capital IQ transcripts", "Loughran–McDonald master dictionary (1993–2025)"]
 path = "_data/lm_scores.parquet"
+docs = "One row per earnings event. A score is missing when the section has no positive or negative dictionary words."
 
 [dataframes.ibes_statsum_quarterly]
 name = "I/B/E/S quarterly EPS consensus snapshots"
