@@ -42,8 +42,11 @@ row per (table, spec), with columns ``table`` ("2" or "3"), ``spec`` (keys as in
 ``llm``, ``r2``, ``r2_lo``, ``r2_hi`` and ``n``.
 
 ``DATA_DIR/summary_lengths.parquet``, written by ``predict_llm.py``, one row per
-(event, model), with columns ``event_id``, ``model``, ``transcript_words``
-and ``summary_words``.
+(season, event, model), with columns ``season``, ``event_id``, ``model``,
+``transcript_words`` and ``summary_words``. The file holds the replication
+season and the 2026 update together, so the length check keeps only
+``REPLICATION_SEASON`` rows: the update must not change whether the
+replication passes.
 
 The tests on our results are marked ``wrds`` (they need the pulled data) and
 skipped in CI. The same checks are also run on the paper's own numbers, in CI,
@@ -69,6 +72,8 @@ COMPRESSION_RATIO_BOUNDS = (
     pv.SUMMARY_COMPRESSION_RATIO / 2,
     pv.SUMMARY_COMPRESSION_RATIO * 2,
 )  # median transcript/summary length ratio in [14, 56]
+
+REPLICATION_SEASON = "2025Q4"  # the paper's sample; the update is excluded
 
 MODELS = ["gemini", "gpt5nano"]
 TABLES = {"2": pv.TABLE2, "3": pv.TABLE3}
@@ -118,6 +123,14 @@ def compression_out_of_bounds(ratio):
     if not lo <= ratio <= hi:
         return f"compression ratio {ratio:.1f} outside [{lo}, {hi}]"
     return None
+
+
+def median_compression_ratio(lengths, model):
+    """Median transcript-to-summary length ratio for one model, replication season only."""
+    sub = lengths[
+        (lengths["season"] == REPLICATION_SEASON) & (lengths["model"] == model)
+    ]
+    return (sub["transcript_words"] / sub["summary_words"]).median()
 
 
 # ---------------------------------------------------------------------------
@@ -170,6 +183,24 @@ def test_checks_reject_a_failing_case():
     assert compression_out_of_bounds(5.0) is not None
 
 
+def test_compression_ratio_ignores_the_update_season():
+    # summary_lengths.parquet holds both seasons. Here the replication season
+    # sits at the paper's 28x and the update at 5x, with more update events, so
+    # a median pooled over both seasons would be 5x and fail the check.
+    lengths = pd.DataFrame(
+        {"season": ["2025Q4"] * 3 + ["2026Q4"] * 5,
+         "event_id": range(8),
+         "model": "gemini",
+         "transcript_words": [2800] * 3 + [500] * 5,
+         "summary_words": 100}
+    )  # fmt: skip
+    pooled = (lengths["transcript_words"] / lengths["summary_words"]).median()
+    assert compression_out_of_bounds(pooled) is not None
+    ratio = median_compression_ratio(lengths, "gemini")
+    assert ratio == pytest.approx(28.0)
+    assert compression_out_of_bounds(ratio) is None
+
+
 # ---------------------------------------------------------------------------
 # Our results against the paper (need pulled data; skipped in CI)
 # ---------------------------------------------------------------------------
@@ -199,8 +230,6 @@ def test_gemini_summaries_preserve_signal():
 @pytest.mark.wrds
 @pytest.mark.parametrize("model", MODELS)
 def test_summaries_about_28x_shorter(model):
-    lengths = load_summary_lengths()
-    sub = lengths[lengths["model"] == model]
-    ratio = (sub["transcript_words"] / sub["summary_words"]).median()
+    ratio = median_compression_ratio(load_summary_lengths(), model)
     msg = compression_out_of_bounds(ratio)
     assert msg is None, f"{model}: {msg}"
