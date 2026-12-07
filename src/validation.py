@@ -67,12 +67,13 @@ def eps_match_share(reconciled):
 
 
 def events_with_later_split(events, crsp):
-    """Flag events whose security's CRSP price adjustment factor changed after the event date.
+    """Flag events whose price_pre is on a different split basis than today's I/B/E/S EPS.
 
-    `crsp` needs permno, date and cfacpr (the cumulative factor to adjust prices). A change
-    means a split or similar action: I/B/E/S EPS is adjusted for it today while the event-day
-    price is not, so the surprise as a percent of price is off for that event. Only changes up
-    to the end of the CRSP data are seen, so the flag is a lower bound.
+    `crsp` needs permno, date and cfacpr (the cumulative factor to adjust prices). The factor
+    is read from the same CRSP row as `price_pre` (the last close strictly before the event
+    date), so a split taking effect on the event date itself is flagged: the pre-split close
+    is unadjusted while I/B/E/S EPS is adjusted today, and the surprise as a percent of price
+    is off. Only changes up to the end of the CRSP data are seen, so the flag is a lower bound.
     """
     crsp = crsp.dropna(subset=["cfacpr"])
     last = crsp.sort_values(["permno", "date"]).groupby("permno")["cfacpr"].last()
@@ -88,6 +89,7 @@ def events_with_later_split(events, crsp):
         right_on="date",
         by="permno",
         direction="backward",
+        allow_exact_matches=False,
     )
     changed = (at_event["cfacpr"] - at_event["permno"].map(last)).abs() > 1e-9
     flags = pd.Series(changed.to_numpy(), index=at_event["event_id"].to_numpy())

@@ -37,11 +37,20 @@ PANEL_C_COLUMNS = {
 }
 
 
+def _escape_dollar(text):
+    """Escape a dollar sign so LaTeX prints it instead of starting math mode."""
+    return text.replace("$", r"\$") if isinstance(text, str) else text
+
+
 def save_table(df, path, caption, label, index=True, float_format="%.2f"):
-    """Write `df` as a LaTeX table float with a caption and label."""
+    """Write `df` as a LaTeX table float with a caption and label.
+
+    Dollar signs in the caption and in row and column labels are escaped.
+    """
+    df = df.rename(index=_escape_dollar, columns=_escape_dollar)
     latex = df.to_latex(
         index=index,
-        caption=caption,
+        caption=_escape_dollar(caption),
         label=label,
         float_format=float_format,
         position="htbp",
@@ -134,15 +143,33 @@ def eps_caption(table, season):
     )
 
 
+PRICE_FLOOR_USD = (
+    5.0  # low-priced firms: a one-cent EPS miss is a large percent of price
+)
+
+
 def build_split_check(events, flagged):
-    """Surprise SD for all events and for events with no later split or price-factor change."""
+    """Surprise SD for all events, without later splits, and for prices of at least $5.
+
+    The last row is not a split check: it shows that the price composition of the sample,
+    not splits, drives the gap to the paper's surprise SD. It uses all events.
+    """
     surprise = events["surprise_pct"].astype(float)
+    priced = events["price_pre"].astype(float) >= PRICE_FLOOR_USD
     return pd.DataFrame(
         {
-            "Events": [len(events), int((~flagged).sum())],
-            "Surprise SD": [surprise.std(), surprise[~flagged].std()],
+            "Events": [len(events), int((~flagged).sum()), int(priced.sum())],
+            "Surprise SD": [
+                surprise.std(),
+                surprise[~flagged].std(),
+                surprise[priced].std(),
+            ],
         },
-        index=["All events", "No later split"],
+        index=[
+            "All events",
+            "No later split",
+            f"Price at least ${PRICE_FLOOR_USD:.0f}",
+        ],
     )
 
 
@@ -155,7 +182,9 @@ def split_caption(table, flagged, season):
         f"({n_flagged / len(flagged) * 100:.1f} percent) changed before the end of the CRSP "
         f"data; dropping them moves the SD from {table.loc['All events', 'Surprise SD']:.2f} "
         f"to {table.loc['No later split', 'Surprise SD']:.2f}. Splits after the end of the "
-        f"CRSP data are not seen, so this is a lower bound."
+        f"CRSP data are not seen, so this is a lower bound. Keeping only events priced at "
+        f"least ${PRICE_FLOOR_USD:.0f} instead moves it to {table.iloc[2]['Surprise SD']:.2f}, "
+        f"so the sample's low-priced firms, not splits, drive the gap."
     )
 
 

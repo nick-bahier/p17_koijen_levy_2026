@@ -126,20 +126,25 @@ def test_ibes_actual_eps_reconciles_with_compustat(events, season):
 
 
 def test_later_split_flags_events_before_a_factor_change():
-    """An event before a cfacpr change is flagged; one on or after it, or a firm without any, is not."""
-    days = pd.bdate_range("2025-10-27", periods=3)
+    """The factor comes from the last close before the event, the row price_pre uses.
+
+    Event a is a day before the factor change and event b is ON the change day (a 2-for-1
+    split that takes effect on the event date): both have an unadjusted price_pre, so both
+    are flagged. Event c, after the change, and firm 2, without any, are not.
+    """
+    days = pd.bdate_range("2025-10-27", periods=4)
     crsp = pd.DataFrame(
         {
-            "permno": [1, 1, 1, 2, 2, 2],
+            "permno": [1] * 4 + [2] * 4,
             "date": list(days) * 2,
-            "cfacpr": [1.0, 1.0, 2.0, 1.0, 1.0, 1.0],
+            "cfacpr": [1.0, 1.0, 2.0, 2.0, 1.0, 1.0, 1.0, 1.0],
         }
     )
     events = pd.DataFrame(
         {
-            "event_id": ["a", "b", "c"],
-            "permno": [1, 1, 2],
-            "event_date": [days[1], days[2], days[1]],
+            "event_id": ["a", "b", "c", "d"],
+            "permno": [1, 1, 1, 2],
+            "event_date": [days[1], days[2], days[3], days[2]],
         }
     )
-    assert events_with_later_split(events, crsp).tolist() == [True, False, False]
+    assert events_with_later_split(events, crsp).tolist() == [True, True, False, False]

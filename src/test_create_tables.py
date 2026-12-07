@@ -167,9 +167,27 @@ def test_scorecard_groups_and_summary_add_up():
 
 
 def test_split_check_drops_flagged_events_from_the_second_row():
-    """Row 2 excludes flagged events: two of four events flagged leaves two and their SD."""
-    ev = pd.DataFrame({"surprise_pct": [1.0, 3.0, 100.0, -100.0]})
+    """Row 2 drops flagged events; row 3 keeps events priced at least $5, flagged or not."""
+    ev = pd.DataFrame(
+        {
+            "surprise_pct": [1.0, 3.0, 100.0, -100.0],
+            "price_pre": [50.0, 20.0, 4.99, 5.0],
+        }
+    )
     flagged = pd.Series([False, False, True, True])
     table = build_split_check(ev, flagged)
-    assert table["Events"].tolist() == [4, 2]
+    assert table["Events"].tolist() == [4, 2, 3]
     assert table.loc["No later split", "Surprise SD"] == pytest.approx(1.4142135)
+    assert table.iloc[2]["Surprise SD"] == pytest.approx(
+        pd.Series([1.0, 3.0, -100.0]).std()
+    )
+
+
+def test_save_table_escapes_dollar_signs(tmp_path):
+    """A dollar sign in a caption or label is written as \\$, so LaTeX does not enter math mode."""
+    path = tmp_path / "t.tex"
+    table = pd.DataFrame({"Gap ($)": [1.0]}, index=["Price at least $5"])
+    save_table(table, path, caption="Within $0.05.", label="tab:x")
+    text = path.read_text()
+    assert "Within \\$0.05" in text and "Price at least \\$5" in text
+    assert "Gap (\\$)" in text and text.replace("\\$", "").count("$") == 0
