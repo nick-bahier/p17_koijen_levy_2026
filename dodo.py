@@ -371,7 +371,14 @@ def task_sentiment():
     from sentiment_lm import build_comparison
     from tables56 import LOSSES
 
+    folder = config("MANUAL_DATA_DIR") / "predictions" / "2025Q4"
     for number in (2, 5, 6):
+        kind = "full" if number == 2 else "summary"
+        logs = [folder / f"{model}_{kind}.csv" for model in ("gemini", "gpt5nano")]
+        if number == 6:
+            logs.extend(folder / f"gemini_gepa_{loss}.csv" for loss in LOSSES)
+        if not all(path.is_file() for path in logs):
+            continue
         deps = [
             DATA_DIR / name
             for name in (
@@ -380,13 +387,11 @@ def task_sentiment():
                 "predictions.parquet",
             )
         ]
-        if number == 6:
-            folder = config("MANUAL_DATA_DIR") / "predictions" / "2025Q4"
-            deps.extend(folder / f"gemini_gepa_{loss}.csv" for loss in LOSSES)
         yield {
             "name": str(number),
             "file_dep": [
                 *deps,
+                *logs,
                 "src/sentiment_lm.py",
                 "src/regression.py",
                 "src/settings.py",
