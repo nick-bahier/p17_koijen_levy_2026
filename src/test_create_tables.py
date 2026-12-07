@@ -8,9 +8,13 @@ import paper_values as pv
 from create_tables import (
     build_funnel_table,
     build_lag_table,
+    clip_to_quantiles,
     compute_table1,
     percentile_rank,
     save_table,
+    scorecard_group,
+    summarize_scorecard,
+    table1_scorecard,
 )
 from synthetic_events import make_synthetic_events
 
@@ -86,3 +90,76 @@ def test_save_table_writes_caption_and_label(tmp_path):
     save_table(pd.DataFrame({"a": [1.0]}), path, caption="A caption.", label="tab:x")
     text = path.read_text()
     assert "A caption." in text and "tab:x" in text and np.isfinite(1.0)
+
+
+def test_table1_winsorizes_returns_for_statistics_but_ranks_raw_returns(events):
+    """One extreme return must not move Panel B's mean or SD, and must not change the R2."""
+    raw = events["r_abn"].to_numpy().copy()
+    raw[0] = 10.0
+    extreme = events.assign(r_abn=raw)
+    t1 = compute_table1(extreme)
+    plain = compute_table1(events)
+    assert (
+        abs(
+            t1["panel_b"].loc["Total", "r_mean"]
+            - plain["panel_b"].loc["Total", "r_mean"]
+        )
+        < 0.01
+    )
+    assert t1["panel_b"].loc["Total", "r_sd"] < 0.2
+    assert t1["panel_b"].loc["Total", "r2"] == pytest.approx(
+        plain["panel_b"].loc["Total", "r2"], abs=0.02
+    )
+
+
+def test_clip_to_quantiles_clips_both_tails():
+    """The 1st and 99th percentiles of 1..101 are 2 and 100, so 1 and 101 are clipped."""
+    clipped = clip_to_quantiles(
+        pd.Series(range(1, 102), dtype=float), limits=(0.01, 0.99)
+    )
+    assert clipped.min() == 2.0 and clipped.max() == 100.0
+
+
+def paper_table1():
+    """A Table 1 built from the paper's own published numbers, in compute_table1's layout."""
+    panel_a = pd.DataFrame(pv.TABLE1_PANEL_A, index=pv.FF12_INDUSTRIES).T
+    panel_b = pd.DataFrame(pv.TABLE1_PANEL_B, index=pv.TABLE1_PANEL_B_COLUMNS).T
+    panel_c = pd.DataFrame(pv.TABLE1_PANEL_C, index=pv.TABLE1_PANEL_C_COLUMNS).T
+    return {
+        "panel_a": panel_a.astype(int),
+        "panel_b": panel_b.astype(float),
+        "panel_c": panel_c.astype(float),
+        "n_early": pv.N_EARLY,
+        "n_late": pv.N_LATE,
+    }
+
+
+def test_scorecard_is_perfect_on_the_papers_own_numbers():
+    """Feeding the paper's numbers back in must put every compared cell within tolerance."""
+    card = table1_scorecard(paper_table1())
+    assert card["Within tolerance"].all()
+    assert len(card) > 50
+
+
+def test_scorecard_flags_cells_far_from_the_paper():
+    """Doubling one week's events fails that week's count (and the totals it feeds), not others."""
+    table1 = paper_table1()
+    table1["panel_a"].loc[5] = table1["panel_a"].loc[5] * 2
+    card = table1_scorecard(table1)
+    missed = set(card.loc[~card["Within tolerance"], "Row"])
+    assert "Week 5" in missed and "Total" in missed
+    assert "Week 4" not in missed
+
+
+def test_scorecard_groups_and_summary_add_up():
+    """Cells fall in the right family, and the summary's all-cells row is the sum of the rest."""
+    assert scorecard_group("Week 5", "N") == "Event counts"
+    assert scorecard_group("3", "s_sd") == "Surprise statistics"
+    assert scorecard_group("price", "median") == "Price statistics"
+    assert scorecard_group("5", "r_mean") == "Return statistics"
+    assert scorecard_group("coverage", "mean") == "Coverage and dispersion"
+    assert scorecard_group("Total", "r2") == "R2 on percentile ranks"
+    card = table1_scorecard(paper_table1())
+    summary = summarize_scorecard(card)
+    assert summary.loc["All cells", "Cells"] == len(card)
+    assert summary.drop("All cells")["Cells"].sum() == len(card)
