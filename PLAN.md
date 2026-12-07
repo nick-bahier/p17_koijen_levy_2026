@@ -52,7 +52,7 @@ columns from Part 1.
 
 | Column | Meaning |
 |---|---|
-| `event_id`, `permno`, `gvkey`, `ticker`, `ibes_ticker`, `keydevid`, `companyid` | Identifiers (`keydevid` and `companyid` identify the Capital IQ call; transcript text is keyed by `event_id` in `ciq_transcripts.parquet`, built by `pull_transcript_text.py`) |
+| `event_id`, `permno`, `gvkey`, `ticker`, `ibes_ticker`, `keydevid`, `companyid` | Identifiers (`keydevid` and `companyid` identify the Capital IQ call and replace `transcript_id`, since a call has several transcript versions; transcript text is keyed by `event_id` in `ciq_transcripts.parquet`, built by `pull_transcript_text.py`) |
 | `call_time_et`, `transcript_available_at_utc` | When the call happened, and when the transcript reached our source (lag measurement) |
 | `event_date`, `session` | Trading event date (paper Eq. 5), and `pre_open` / `intraday` / `post_close` |
 | `season`, `week`, `half` | `2025Q4` or `2026Q3`, reporting week 1–6, and `early` or `late` (Table 5 split) |
