@@ -131,7 +131,7 @@ def caption(results, table, season):
     }[INPUTS[table]]
     best = max(MODELS, key=lambda m: fits.loc[f"{m}+s", "r2"])
     text = (
-        f"Table {table}, {season}: ranked abnormal returns on the ranked earnings "
+        f"The paper's Table {table}, {season}: ranked abnormal returns on the ranked earnings "
         f"surprise and each model's prediction from {source}, on the same "
         f"{int(fits['n'].iloc[0]):,} events in every column. Standard errors are in "
         f"parentheses and brackets hold 99 percent bootstrap intervals for $R^2$. The "

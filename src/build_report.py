@@ -14,12 +14,16 @@ from settings import config
 
 def exhibits(output):
     """Find report tables and figures for the replication and the update."""
-    return sorted(
+    # The replication's exhibits come first, then the update's, each in name order.
+    return [
         path
         for folder in (output, output / "2026Q3")
-        for pattern in ("table*.tex", "sentiment*.tex", "extension_legs*.tex", "*.png")
-        for path in folder.glob(pattern)
-    )
+        for path in sorted(
+            path
+            for pattern in ("table*.tex", "sentiment*.tex", "extension_legs*.tex", "*.png")
+            for path in folder.glob(pattern)
+        )
+    ]
 
 
 def input_times():
