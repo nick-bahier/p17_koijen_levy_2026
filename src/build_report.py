@@ -8,7 +8,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from paper_values import SAMPLE_SIZE, SUMMARY_COMPRESSION_RATIO, TABLE1_PANEL_C, TABLE2, TABLE3
+from paper_values import (SAMPLE_SIZE, SUMMARY_COMPRESSION_RATIO, TABLE1_PANEL_C, TABLE2, TABLE3,
+                          TABLE6)
 from settings import config
 
 
@@ -27,6 +28,8 @@ def input_times():
     output, data = config("OUTPUT_DIR"), config("DATA_DIR")
     paths = exhibits(output) + [data / "clean_events.parquet", data / "lm_scores.parquet",
                                output / "sentiment_baseline.csv", output / "table6.csv",
+                               output / "table5.csv", output / "2026Q3" / "table5.csv",
+                               output / "2026Q3" / "table6.csv",
                                output / "table1_scorecard_cells_2025Q4.csv",
                                output / "regression_results.parquet",
                                output / "2026Q3" / "regression_results.parquet",
@@ -187,6 +190,86 @@ def version_text(events, transcripts):
             "a reader had on the day: " + "; ".join(parts) + ".")
 
 
+PROMPT_NAMES = {"mse": "squared error", "mse_minus_cov": "squared error less covariance"}
+
+
+def early_late_text(table5, season):
+    """Table 5 in words: each model's joint R² on early and on late calls."""
+    parts, rises = [], []
+    for model, name in MODEL_NAMES.items():
+        early, late = table5.loc[(model, "early"), "r2"], table5.loc[(model, "late"), "r2"]
+        rises.append(late > early)
+        parts.append(f"{_pct(early)} percent on early calls and {_pct(late)} on late calls "
+                     f"for {name}")
+    text = (f"Splitting {season} into early and late calls (Table 5), the summary prediction "
+            f"and the surprise together explain {'; '.join(parts)}.")
+    if season == "2025Q4":
+        verdict = ("as for both models here" if all(rises) else
+                   "which neither model shows here" if not any(rises) else
+                   "which holds here for " + " and ".join(
+                       name for name, up in zip(MODEL_NAMES.values(), rises) if up)
+                   + " but not for " + " and ".join(
+                       name for name, up in zip(MODEL_NAMES.values(), rises) if not up))
+        text += (" In the paper every model explains more on late calls than on early ones, "
+                 + verdict + ".")
+    return text
+
+
+def optimization_text(table6, season):
+    """Table 6 in words: the baseline prompt against the two optimized prompts."""
+    r2 = table6["r2"]
+    alone = ", ".join(f"{_pct(r2[k])} percent with the prompt optimized for {name}"
+                      for k, name in PROMPT_NAMES.items())
+    joint = " and ".join(_pct(r2[k + "+s"]) for k in PROMPT_NAMES)
+    wins = [r2[k + s] > r2["baseline" + s] for k in PROMPT_NAMES for s in ("", "+s")]
+    verdict = ("Both optimized prompts beat the baseline, alone and with the surprise."
+               if all(wins) else
+               "Neither optimized prompt beats the baseline, alone or with the surprise."
+               if not any(wins) else
+               f"The optimized prompts beat the baseline in {sum(wins)} of {len(wins)} "
+               "comparisons.")
+    if season == "2025Q4":
+        opening = (f"On the {int(table6['n'].iloc[0]):,} late calls of 2025Q4 (Table 6), "
+                   "Gemini's summary prediction")
+    else:
+        opening = (f"Applied unchanged to the {int(table6['n'].iloc[0]):,} late calls of "
+                   f"{season}, the same prompts give a summary prediction that")
+    text = (f"{opening} explains {_pct(r2['baseline'])} percent of the variation in ranked "
+            f"returns with the baseline prompt, {alone}. With the surprise added the figures "
+            f"are {_pct(r2['baseline+s'])}, {joint} percent. {verdict}")
+    lo, hi = table6.loc["baseline", ["r2_lo", "r2_hi"]]
+    if all(lo <= r2[k] <= hi for k in PROMPT_NAMES):
+        text += (" Each optimized value lies inside the baseline's 99 percent bootstrap "
+                 f"interval of {_pct(lo)} to {_pct(hi)}, so the differences are small "
+                 "relative to sampling error.")
+    if season == "2025Q4":
+        inside = sum(v["r2_ci"][0] <= r2[k] <= v["r2_ci"][1] for k, v in TABLE6.items())
+        paper = " and ".join(_pct(TABLE6[k]["r2"]) for k in PROMPT_NAMES)
+        text += (f" The paper reports a gain from optimization, from "
+                 f"{_pct(TABLE6['baseline']['r2'])} percent to {paper}"
+                 + (", which we do not reproduce" if not all(wins) else "")
+                 + f"; {inside} of our {len(TABLE6)} values lie inside its 99 percent "
+                 "intervals. The optimized prompts were trained on early 2025Q4 calls only "
+                 "and frozen before any late call was scored.")
+    return text
+
+
+def split_findings(output):
+    """Part 4 results in words: Tables 5 and 6 for the replication and the update."""
+    lines = []
+    for season, folder in (("2025Q4", output), ("2026Q3", output / "2026Q3")):
+        parts = []
+        if (folder / "table5.csv").exists():
+            parts.append(early_late_text(
+                pd.read_csv(folder / "table5.csv", index_col=[0, 1]), season))
+        if (folder / "table6.csv").exists():
+            parts.append(optimization_text(
+                pd.read_csv(folder / "table6.csv", index_col=0), season))
+        if parts:
+            lines.append(" ".join(parts))
+    return "\n\n".join(lines)
+
+
 def model_findings(output, data):
     """Part 3 results: Tables 2 and 3, the update, cost, summary length and versions."""
     lines = []
@@ -251,7 +334,8 @@ def build():
         folder = Path(tmp)
         (folder / "sample.tex").write_text(sample_summary(data / "clean_events.parquet", data / "lm_scores.parquet"))
         (folder / "findings.tex").write_text(
-            "\n\n".join(t for t in (findings(output), model_findings(output, data)) if t))
+            "\n\n".join(t for t in (findings(output), model_findings(output, data),
+                                    split_findings(output)) if t))
         (folder / "exhibits.tex").write_text("\n".join(exhibit_text(path) for path in exhibits(output)))
         subprocess.run(["latexmk", "-pdf", "-halt-on-error", "-interaction=nonstopmode",
                         f"-outdir={tmp}", str(source)], check=True,
