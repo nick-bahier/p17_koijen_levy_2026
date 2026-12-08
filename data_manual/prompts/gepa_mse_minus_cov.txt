@@ -1,0 +1,1 @@
+Use the earnings call summary to estimate the market reaction beyond the EPS surprise. Predict the residual of the announcement return percentile rank after controlling for the surprise rank, in rank units (e.g. -0.10).

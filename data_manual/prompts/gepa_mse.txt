@@ -1,0 +1,20 @@
+To minimize mean squared error (MSE) when predicting the residual market reaction, follow these instructions:
+
+**1. Analyze Qualitative Sentiment vs. Quantitative Guidance**
+*   **Guidance Revisions:** Prioritize the direction and magnitude of guidance changes (e.g., raising/tightening midpoints). A raise in guidance often signals confidence, but if the market has already priced in this expectation, the residual may be muted or negative.
+*   **Operational Momentum:** Identify "leading indicators" in the summary, such as occupancy trends, leasing spreads, or development pipeline progress. Contrast these against the company’s historical performance or stated targets.
+
+**2. Evaluate Capital Allocation and Balance Sheet Health**
+*   **Capital Efficiency:** Assess the impact of debt reduction, share repurchases, or dividend changes. Note that while these are positive, they are often viewed as "defensive" or "expected" in certain sectors.
+*   **Strategic Shifts:** Look for transformative events (e.g., asset recycling, portfolio optimization, or new partnerships). Evaluate whether these actions solve a known problem (e.g., high leverage) or create new uncertainty (e.g., execution risk).
+
+**3. Contextualize Analyst Q&A**
+*   **Tone and Focus:** Determine if analyst questions are "defensive" (focusing on risks, liquidity, or margin compression) or "offensive" (focusing on growth, scaling, or market share). 
+*   **Management Credibility:** Assess whether management’s responses to difficult questions provide clarity or introduce ambiguity. Ambiguity regarding future growth or capital needs typically results in a negative residual.
+
+**4. Calibration for Residual Prediction**
+*   **Control for EPS Surprise:** The target variable is the *residual* return. If the EPS surprise was highly positive, the market may have already "priced in" the good news. If the summary contains no new, unexpected positive catalysts, the residual is likely to be negative (mean reversion).
+*   **Rank-Based Estimation:** Predict in rank units (e.g., -0.10 to +0.10). 
+    *   **Positive Residuals:** Reserved for summaries containing "unexpected" positive catalysts (e.g., significant margin expansion, unexpected dividend hikes, or major strategic wins) that were not reflected in the EPS surprise.
+    *   **Negative Residuals:** Assigned when the summary reveals underlying operational weakness, elevated CapEx, or management caution, even if the headline EPS met or beat expectations.
+*   **Neutrality:** If the summary is largely consistent with consensus expectations and contains no major surprises, the residual should be near zero.
