@@ -67,7 +67,8 @@ day. Overnight and intraday R² are each reported with a bootstrap interval.
 ## Quick Start
 
 You need Python 3.12, a WRDS account with access to CRSP, Compustat, I/B/E/S and Capital IQ
-transcripts, and a LaTeX distribution (TeX Live or MacTeX) on your path.
+transcripts, and a LaTeX distribution (TeX Live or MacTeX) on your path. With TinyTeX, also
+run `tlmgr install underscore`, a package the report needs that TinyTeX leaves out.
 
 1. Create and activate a virtual environment, upgrade pip, then install the dependencies:
    ```bash
@@ -99,7 +100,14 @@ transcripts, and a LaTeX distribution (TeX Live or MacTeX) on your path.
 | `pull_compustat_eps` | Compustat EPS, to check the I/B/E/S actuals |
 | `clean_events` | Links everything into one row per announcement, with returns |
 | `create_tables`, `create_figures` | Table 1 and its scorecard, and the validation tables and figure, in `_output/` |
+| `pull_transcript_text` | Transcript text of the cleaned events, cached in `DATA_DIR` and never committed |
 | `notebook` | Executes the data tour notebook for the ChartBook site |
+| `predictions` | Rebuilds the prediction tables from the frozen logs in `data_manual/predictions/`, with no API calls |
+| `tables23`, `tables56` | Tables 2 and 3, and Tables 5 and 6, each built once its prediction logs exist |
+| `lm_dictionary`, `lm_scores`, `sentiment` | The Loughran-McDonald tone scores and their comparison with the surprise and the models |
+| `extension_legs`, `extension_by_week` | Tables 2, 5 and 6 on the overnight, intraday and 5-day drift returns, and the R² tracker by reporting week |
+| `site` | Builds the ChartBook site into `docs/` |
+| `report` | Compiles the report to `OUTPUT_DIR/report.pdf` |
 | `run_pytest` | Runs the test suite |
 
 To build the report alone, run `doit report`. The PDF is written to `OUTPUT_DIR/report.pdf` (default `_output/report.pdf`).
