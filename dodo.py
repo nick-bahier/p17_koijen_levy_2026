@@ -367,7 +367,7 @@ def task_run_pytest():
 
 def task_tables23():
     """Build Tables 2 and 3 for each season whose four frozen prediction logs exist."""
-    from tables23 import RESULTS_FILE, SYSTEMS, build, output_dir
+    from tables23 import RESULTS_FILE, SYSTEMS, output_dir
 
     for season in ("2025Q4", "2026Q3"):
         folder = config("MANUAL_DATA_DIR") / "predictions" / season
@@ -377,7 +377,9 @@ def task_tables23():
         output = output_dir(season)
         yield {
             "name": season,
-            "actions": [(build, [season])],
+            # build() returns the results table, which doit rejects as an action result,
+            # so the module runs as a script (its main block calls build and prints it).
+            "actions": [f"python ./src/tables23.py {season}"],
             "file_dep": [
                 "src/tables23.py",
                 "src/regression.py",
