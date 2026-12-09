@@ -218,7 +218,7 @@ def task_notebook():
     output = OUTPUT_DIR / f"{name}.ipynb"
     return {
         "actions": [
-            f"jupytext --to ipynb --execute --output {output} ./src/{name}.ipynb.py"
+            f'jupytext --to ipynb --execute --output "{output}" ./src/{name}.ipynb.py'
         ],
         "targets": [output],
         "file_dep": [
