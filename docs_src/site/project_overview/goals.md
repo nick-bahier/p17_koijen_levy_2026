@@ -13,8 +13,9 @@ model are complementary, since together they explain more than either does alone
 
 1. Rebuild the 2025Q4 benchmark sample from WRDS, with the paper's event-date rule, the
    market-adjusted one-day return and the surprise as a percent of price (Table 1).
-2. Replicate Table 2 (full transcripts), Tables 3 and 4 (summaries), Table 5 (early against
-   late announcers) and Table 6 (optimized prompts).
+2. Replicate Table 2 (full transcripts), Table 3 (each model's own summaries), Table 5 (early
+   against late announcers) and Table 6 (optimized prompts). Tables 4 and 7 are not
+   replicated: both need Claude Opus 4.5, which we do not run, as agreed at the consultation.
 3. Update the same tables on the 2026Q3 season with the frozen prompts and models, and say
    whether the result held up.
 4. Extension, agreed at the consultation on November 17, 2026.
@@ -31,7 +32,12 @@ model are complementary, since together they explain more than either does alone
 - The ordering of systems and the complementarity with the surprise hold inside the paper's 99
   percent bootstrap intervals. Point estimates are not the standard, since model outputs are
   stochastic and the models change.
-- Every replication tolerance is committed before our results exist (`src/tolerances.py`).
+- Every replication tolerance is committed before our results exist. Those for Table 1 and
+  the data validation are in `src/tolerances.py`, those for Tables 2 and 3 in
+  `src/test_replication_tables23.py`, and those for Tables 5 and 6 in `src/table56_checks.py`.
+- Three Tables 2 and 3 checks miss their bound: GPT-5 nano's full-transcript R², the Gemini
+  plus surprise R² on summaries, and GPT-5 nano's summary length ratio. Each is recorded as an
+  expected failure with its measured value, and the bounds are unchanged.
 - Every prediction is logged with its model, prompt, temperature and timestamps, and the
   tables are rebuilt from those frozen logs with no API calls.
 - The overnight and intraday R² are each reported with a bootstrap interval, on the same
