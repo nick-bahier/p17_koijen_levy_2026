@@ -6,7 +6,7 @@ Scope is set by the files in `reference/` and the Extension section of `README.m
 | File | What it is |
 |---|---|
 | `reference/01_assignment_brief.md` | The original P17 project assignment |
-| `reference/02_paper_koijen_levy_2026.pdf` | The paper (BFI WP 2026-100, July 2026) |
+| [SSRN 6474601](https://ssrn.com/abstract=6474601) | The paper (BFI WP 2026-100, July 2026), linked rather than committed since it is copyrighted |
 | `reference/03_pitch_and_feedback.md` | Our consultation pitch and the instructor's feedback |
 | `reference/04_course_instructions_and_rubric.pdf` | Final project instructions and grading rubric |
 | `reference/05_course_project_previews.pdf` | What a finished project looks like |
