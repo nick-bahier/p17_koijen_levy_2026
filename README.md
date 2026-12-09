@@ -77,6 +77,7 @@ run `tlmgr install underscore`, a package the report needs that TinyTeX leaves o
    ```bash
    python3.12 -m venv .venv
    source .venv/bin/activate  # Windows: .venv\Scripts\activate
+   export JUPYTER_PATH="$VIRTUAL_ENV/share/jupyter"
    pip install --upgrade pip
    pip install -r requirements.txt
    ```
