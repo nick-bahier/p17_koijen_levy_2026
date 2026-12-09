@@ -1,0 +1,36 @@
+# P17 Koijen Levy 2026
+
+> A ChartBook pipeline, `nick-bahier/p17_koijen_levy_2026`.
+
+What it says of itself: “Replication and extension of Koijen and Levy (2026), Assessing the Benefits of Optimized Agentic AI Systems for Asset Pricing”
+
+Each line links a page of this site, relative to this file, then gives the record's ID and, in quotation marks, what its owner wrote of it. Every record, with its fields, inputs and content hashes, is in [index.json](index.json).
+
+An ID is `pipeline:name` for a dataframe, `pipeline:chart/name` for a chart, `pipeline:model/name` for a model and `pipeline:file/name` for files. Inside that pipeline, an asset is named without the pipeline (`chartbook path name`, `chartbook path model/name`, `data.load("name")`, `assets.files("file/name")`); in another pipeline that declares it in `[dependencies]` and has pinned it, by the dependency's key, a colon and the name. Through a catalog that lists it: `data.load(pipeline="pipeline", dataframe="name", catalog_path="...")`.
+
+## Pipelines
+
+- [P17 Koijen Levy 2026](index.html): `nick-bahier/p17_koijen_levy_2026`. “Replication and extension of Koijen and Levy (2026), Assessing the Benefits of Optimized Agentic AI Systems for Asset Pricing”
+
+## Dataframes
+
+- [Capital IQ earnings calls](cb/dataframes/nick-bahier--p17_koijen_levy_2026/ciq_transcript_events.html): `nick-bahier/p17_koijen_levy_2026:ciq_transcript_events`. “One row per earnings call and company: call time and the earliest moment any transcript version existed.”
+- [Clean earnings events](cb/dataframes/nick-bahier--p17_koijen_levy_2026/clean_events.html): `nick-bahier/p17_koijen_levy_2026:clean_events`. “One row per earnings announcement for 2025Q4 and 2026Q3: identifiers, event date and session, reporting week, early or late half, EPS, consensus, coverage, dispersion, transcript timing, pre-announcement price, surprise, Fama-French industry and the return legs.”
+- [Cleaning funnel](cb/dataframes/nick-bahier--p17_koijen_levy_2026/clean_events_funnel.html): `nick-bahier/p17_koijen_levy_2026:clean_events_funnel`. “Event counts after each cleaning step, by season and week of announcement.”
+- [Compustat quarterly EPS](cb/dataframes/nick-bahier--p17_koijen_levy_2026/compustat_eps.html): `nick-bahier/p17_koijen_levy_2026:compustat_eps`. “Basic and diluted quarterly EPS excluding extraordinary items, used to reconcile the I/B/E/S actuals.”
+- [Compustat SIC codes](cb/dataframes/nick-bahier--p17_koijen_levy_2026/compustat_sic.html): `nick-bahier/p17_koijen_levy_2026:compustat_sic`. “Compustat header SIC code for each gvkey, mapped to the Fama-French 12 industries.”
+- [CRSP daily stock file](cb/dataframes/nick-bahier--p17_koijen_levy_2026/crsp_daily.html): `nick-bahier/p17_koijen_levy_2026:crsp_daily`. “Daily open, close, total return and price return for every CRSP security, September 2025 to December 2026.”
+- [Market proxy (VTI) daily](cb/dataframes/nick-bahier--p17_koijen_levy_2026/crsp_vti_daily.html): `nick-bahier/p17_koijen_levy_2026:crsp_vti_daily`. “Daily open, close and total return of the Vanguard Total Stock Market ETF, the paper's market proxy.”
+- [Extension: R² by return leg through the season](cb/dataframes/nick-bahier--p17_koijen_levy_2026/extension_r2_by_week.html): `nick-bahier/p17_koijen_levy_2026:extension_r2_by_week`. “R² and its 99% bootstrap interval of the earnings surprise and each language model on the close-to-close, overnight, intraday and 5-day drift returns, using every event up to each reporting week.”
+- [I/B/E/S quarterly EPS consensus snapshots](cb/dataframes/nick-bahier--p17_koijen_levy_2026/ibes_statsum_quarterly.html): `nick-bahier/p17_koijen_levy_2026:ibes_statsum_quarterly`. “Monthly consensus snapshots of next-quarter EPS for US firms with the actual EPS and its announcement date attached.”
+- [CRSP/Compustat merged link](cb/dataframes/nick-bahier--p17_koijen_levy_2026/link_ccm_link.html): `nick-bahier/p17_koijen_levy_2026:link_ccm_link`. “Link between Compustat gvkey and CRSP permno.”
+- [Capital IQ to gvkey link](cb/dataframes/nick-bahier--p17_koijen_levy_2026/link_ciq_gvkey.html): `nick-bahier/p17_koijen_levy_2026:link_ciq_gvkey`. “Link between Capital IQ companyid and Compustat gvkey, with validity dates.”
+- [I/B/E/S to CRSP link](cb/dataframes/nick-bahier--p17_koijen_levy_2026/link_ibes_crsp_link.html): `nick-bahier/p17_koijen_levy_2026:link_ibes_crsp_link`. “WRDS link between I/B/E/S tickers and CRSP permno, with validity dates and a match score.”
+- [Live daily prices (2026Q3)](cb/dataframes/nick-bahier--p17_koijen_levy_2026/live_prices.html): `nick-bahier/p17_koijen_levy_2026:live_prices`. “Yahoo Finance daily bars for firms announcing in the 2026Q3 update season, in the CRSP layout.”
+- [Live market proxy (VTI) daily (2026Q3)](cb/dataframes/nick-bahier--p17_koijen_levy_2026/live_vti_daily.html): `nick-bahier/p17_koijen_levy_2026:live_vti_daily`. “Yahoo Finance daily bars for VTI in the CRSP layout, used where CRSP has not released the days yet.”
+- [Earnings call sentiment](cb/dataframes/nick-bahier--p17_koijen_levy_2026/lm_scores.html): `nick-bahier/p17_koijen_levy_2026:lm_scores`. “Net positive word share among positive and negative words in each full call, its prepared remarks, and its Q&A.”
+
+## Charts
+
+- [Coverage through time](cb/charts/nick-bahier--p17_koijen_levy_2026.coverage_by_week.html): `nick-bahier/p17_koijen_levy_2026:chart/coverage_by_week`. “Announcements per week at each linking step, for both seasons, to show where coverage drops and where the data ends.”
+- [Overnight and intraday R² through the season](cb/charts/nick-bahier--p17_koijen_levy_2026.extension_r2_by_week.html): `nick-bahier/p17_koijen_levy_2026:chart/extension_r2_by_week`. “How much of each return leg the earnings surprise and the models explain as the season's reporting weeks come in.”

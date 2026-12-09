@@ -1,0 +1,19 @@
+Name,Metadata Complete,Object Type,Identifier,Pipeline,Missing Fields,Page Link
+P17 Koijen Levy 2026,True,pipeline,nick-bahier/p17_koijen_levy_2026,nick-bahier/p17_koijen_levy_2026,,./pipelines/nick-bahier--p17_koijen_levy_2026_README.html
+Capital IQ earnings calls,False,dataframe,ciq_transcript_events,nick-bahier/p17_koijen_levy_2026,"provider_links, tags",./dataframes/nick-bahier--p17_koijen_levy_2026/ciq_transcript_events.html
+Clean earnings events,False,dataframe,clean_events,nick-bahier/p17_koijen_levy_2026,"provider_links, tags",./dataframes/nick-bahier--p17_koijen_levy_2026/clean_events.html
+Cleaning funnel,False,dataframe,clean_events_funnel,nick-bahier/p17_koijen_levy_2026,"provider_links, tags",./dataframes/nick-bahier--p17_koijen_levy_2026/clean_events_funnel.html
+Compustat quarterly EPS,False,dataframe,compustat_eps,nick-bahier/p17_koijen_levy_2026,"provider_links, tags",./dataframes/nick-bahier--p17_koijen_levy_2026/compustat_eps.html
+Compustat SIC codes,False,dataframe,compustat_sic,nick-bahier/p17_koijen_levy_2026,"provider_links, tags",./dataframes/nick-bahier--p17_koijen_levy_2026/compustat_sic.html
+CRSP daily stock file,False,dataframe,crsp_daily,nick-bahier/p17_koijen_levy_2026,"provider_links, tags",./dataframes/nick-bahier--p17_koijen_levy_2026/crsp_daily.html
+Market proxy (VTI) daily,False,dataframe,crsp_vti_daily,nick-bahier/p17_koijen_levy_2026,"provider_links, tags",./dataframes/nick-bahier--p17_koijen_levy_2026/crsp_vti_daily.html
+Extension: R² by return leg through the season,False,dataframe,extension_r2_by_week,nick-bahier/p17_koijen_levy_2026,"provider_links, tags",./dataframes/nick-bahier--p17_koijen_levy_2026/extension_r2_by_week.html
+I/B/E/S quarterly EPS consensus snapshots,False,dataframe,ibes_statsum_quarterly,nick-bahier/p17_koijen_levy_2026,"provider_links, tags",./dataframes/nick-bahier--p17_koijen_levy_2026/ibes_statsum_quarterly.html
+CRSP/Compustat merged link,False,dataframe,link_ccm_link,nick-bahier/p17_koijen_levy_2026,"provider_links, tags",./dataframes/nick-bahier--p17_koijen_levy_2026/link_ccm_link.html
+Capital IQ to gvkey link,False,dataframe,link_ciq_gvkey,nick-bahier/p17_koijen_levy_2026,"provider_links, tags",./dataframes/nick-bahier--p17_koijen_levy_2026/link_ciq_gvkey.html
+I/B/E/S to CRSP link,False,dataframe,link_ibes_crsp_link,nick-bahier/p17_koijen_levy_2026,"provider_links, tags",./dataframes/nick-bahier--p17_koijen_levy_2026/link_ibes_crsp_link.html
+Live daily prices (2026Q3),False,dataframe,live_prices,nick-bahier/p17_koijen_levy_2026,"provider_links, tags",./dataframes/nick-bahier--p17_koijen_levy_2026/live_prices.html
+Live market proxy (VTI) daily (2026Q3),False,dataframe,live_vti_daily,nick-bahier/p17_koijen_levy_2026,"provider_links, tags",./dataframes/nick-bahier--p17_koijen_levy_2026/live_vti_daily.html
+Earnings call sentiment,False,dataframe,lm_scores,nick-bahier/p17_koijen_levy_2026,"providers, provider_links, tags, pull_method",./dataframes/nick-bahier--p17_koijen_levy_2026/lm_scores.html
+Coverage through time,False,chart,coverage_by_week,nick-bahier/p17_koijen_levy_2026,"tags, frequency, observation_period, release_lag, release_timing, units",./charts/nick-bahier--p17_koijen_levy_2026.coverage_by_week.html
+Overnight and intraday R² through the season,False,chart,extension_r2_by_week,nick-bahier/p17_koijen_levy_2026,"frequency, observation_period, release_lag, release_timing, units",./charts/nick-bahier--p17_koijen_levy_2026.extension_r2_by_week.html

@@ -1,0 +1,3122 @@
+{
+  "schema": "chartbook/index/v1",
+  "generated_at": "2026-12-09T08:34:24Z",
+  "generator": {
+    "name": "chartbook",
+    "version": "0.6.0"
+  },
+  "root": "nick-bahier/p17_koijen_levy_2026",
+  "records": [
+    {
+      "kind": "Pipeline",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026",
+      "name": "P17 Koijen Levy 2026",
+      "description": "Replication and extension of Koijen and Levy (2026), Assessing the Benefits of Optimized Agentic AI Systems for Asset Pricing",
+      "maintainer": "Ujan Banerjee, Apollinaire Abi, Nicolas Bahier, Marco Sukhatme",
+      "contributors": [
+        "Ujan Banerjee",
+        "Apollinaire Abi",
+        "Nicolas Bahier",
+        "Marco Sukhatme"
+      ],
+      "repo_url": "https://github.com/nick-bahier/p17_koijen_levy_2026",
+      "site_url": "https://nick-bahier.github.io/p17_koijen_levy_2026/",
+      "copyright": "2026",
+      "os_compatibility": [
+        "Windows",
+        "Linux",
+        "macOS"
+      ],
+      "location": {
+        "kind": "path"
+      },
+      "scripts": {
+        "build": "doit"
+      },
+      "assets": [
+        "nick-bahier/p17_koijen_levy_2026:ciq_transcript_events",
+        "nick-bahier/p17_koijen_levy_2026:clean_events",
+        "nick-bahier/p17_koijen_levy_2026:clean_events_funnel",
+        "nick-bahier/p17_koijen_levy_2026:compustat_eps",
+        "nick-bahier/p17_koijen_levy_2026:compustat_sic",
+        "nick-bahier/p17_koijen_levy_2026:crsp_daily",
+        "nick-bahier/p17_koijen_levy_2026:crsp_vti_daily",
+        "nick-bahier/p17_koijen_levy_2026:extension_r2_by_week",
+        "nick-bahier/p17_koijen_levy_2026:ibes_statsum_quarterly",
+        "nick-bahier/p17_koijen_levy_2026:link_ccm_link",
+        "nick-bahier/p17_koijen_levy_2026:link_ciq_gvkey",
+        "nick-bahier/p17_koijen_levy_2026:link_ibes_crsp_link",
+        "nick-bahier/p17_koijen_levy_2026:live_prices",
+        "nick-bahier/p17_koijen_levy_2026:live_vti_daily",
+        "nick-bahier/p17_koijen_levy_2026:lm_scores",
+        "nick-bahier/p17_koijen_levy_2026:chart/coverage_by_week",
+        "nick-bahier/p17_koijen_levy_2026:chart/extension_r2_by_week",
+        "nick-bahier/p17_koijen_levy_2026:notebook/clean_events_tour"
+      ],
+      "docs": {
+        "path": "./README.md",
+        "content_hash": "sha256:2c702fb5abba3c4b700be60e98621f586a028ed1fc60ec884e54786447407cfb"
+      },
+      "site_dir": {
+        "path": "docs_src/site"
+      },
+      "site_pages": [
+        "extension.md",
+        "index_toc.md",
+        "project_overview.md",
+        "project_overview/data_sources.md",
+        "project_overview/goals.md",
+        "project_overview/methodology.md"
+      ],
+      "code_changed_at": "2026-12-09T08:08:15Z"
+    },
+    {
+      "kind": "Dataframe",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:ciq_transcript_events",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "ciq_transcript_events"
+      },
+      "pipeline": "nick-bahier/p17_koijen_levy_2026",
+      "name": "Capital IQ earnings calls",
+      "description": "One row per earnings call and company: call time and the earliest moment any transcript version existed.",
+      "location": {
+        "kind": "file",
+        "path": "_data/ciq_transcript_events.parquet",
+        "modified_at": "2026-12-08T05:52:05Z"
+      },
+      "content_hash": "sha256:a138480573559fbbb78302ef7da0e5c85d2bd47b04df31b881d47f3fdf2cc57c",
+      "size_bytes": 1030818,
+      "glimpse": "Rows: 36529\nColumns: 6\n$ keydevid                               <i64> 1958826805, 1959326177, 1958341360, 1957727193, 1957521368\n$ companyid                              <i64> 593574192, 639004385, 698296560, 771286, 104432338\n$ companyname                            <str> 'Atomos Limited', 'JS Global Lifestyle Company Limited', 'Pentanet Limited', 'China Merchants Bank Co., Ltd.', 'Verbrec Limited'\n$ call_utc                 <datetime[ns, UTC]> 2025-09-01 00:00:00+00:00, 2025-09-01 00:00:00+00:00, 2025-09-01 01:00:00+00:00, 2025-09-01 01:30:00+00:00, 2025-09-01 04:00:00+00:00\n$ transcript_available_utc <datetime[ns, UTC]> 2025-09-01 05:01:49+00:00, 2025-09-04 23:37:42+00:00, 2025-09-01 01:32:08+00:00, 2025-09-01 04:12:27+00:00, 2025-09-01 05:15:00+00:00\n$ n_transcript_versions                  <i64> 2, 2, 2, 2, 2\n\n",
+      "last_dates": {
+        "min": "2026-11-14 09:30:00",
+        "max": "2026-11-14 09:30:00"
+      },
+      "row_count": 36529,
+      "columns": [
+        {
+          "name": "keydevid",
+          "dtype": "int64"
+        },
+        {
+          "name": "companyid",
+          "dtype": "int64"
+        },
+        {
+          "name": "companyname",
+          "dtype": "string"
+        },
+        {
+          "name": "call_utc",
+          "dtype": "datetime[ns, UTC]"
+        },
+        {
+          "name": "transcript_available_utc",
+          "dtype": "datetime[ns, UTC]"
+        },
+        {
+          "name": "n_transcript_versions",
+          "dtype": "int64"
+        }
+      ],
+      "date_range": {
+        "first": "2025-09-01T00:00:00+00:00",
+        "last": "2026-11-14T09:30:00+00:00"
+      },
+      "date_col": "call_utc",
+      "license": "Licensed via the university's WRDS subscription; raw and derived data are not committed or redistributed.",
+      "providers": [
+        "WRDS"
+      ],
+      "pull_method": "src/pull_ciq_transcripts.py, WRDS SQL query, filtered to event type Earnings Calls",
+      "sources": [
+        "Capital IQ Transcripts (ciq_transcripts.wrds_transcript_detail)"
+      ],
+      "docs": {
+        "text": "Raw pull keeping Capital IQ identifiers (keydevid, companyid). Timestamps are UTC. The earliest creation time across transcript versions is the first time a transcript was usable.",
+        "content_hash": "sha256:e273b5f1d3fcf1f53773c03b839c18f5fec77c9d605b2ba086fa20336edd93a6"
+      }
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:ciq_transcript_events#keydevid",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "ciq_transcript_events",
+        "part": "keydevid"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:ciq_transcript_events",
+      "column": "keydevid",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:ciq_transcript_events#companyid",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "ciq_transcript_events",
+        "part": "companyid"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:ciq_transcript_events",
+      "column": "companyid",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:ciq_transcript_events#companyname",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "ciq_transcript_events",
+        "part": "companyname"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:ciq_transcript_events",
+      "column": "companyname",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:ciq_transcript_events#transcript_available_utc",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "ciq_transcript_events",
+        "part": "transcript_available_utc"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:ciq_transcript_events",
+      "column": "transcript_available_utc",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:ciq_transcript_events#n_transcript_versions",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "ciq_transcript_events",
+        "part": "n_transcript_versions"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:ciq_transcript_events",
+      "column": "n_transcript_versions",
+      "declared": false
+    },
+    {
+      "kind": "Dataframe",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events"
+      },
+      "pipeline": "nick-bahier/p17_koijen_levy_2026",
+      "name": "Clean earnings events",
+      "description": "One row per earnings announcement for 2025Q4 and 2026Q3: identifiers, event date and session, reporting week, early or late half, EPS, consensus, coverage, dispersion, transcript timing, pre-announcement price, surprise, Fama-French industry and the return legs.",
+      "location": {
+        "kind": "file",
+        "path": "_data/clean_events.parquet",
+        "modified_at": "2026-12-08T05:54:06Z"
+      },
+      "content_hash": "sha256:164d64ad8942f594292344c360c044ea033357eaa1a4e7f481e00473b62ebdf2",
+      "size_bytes": 802692,
+      "glimpse": "Rows: 5373\nColumns: 37\n$ event_id                                                <str> '85272_20250831', '69796_20250831', '52090_20250831', '16710_20250831', '91858_20250831'\n$ permno                                                  <i64> 85272, 69796, 52090, 16710, 91858\n$ gvkey                                                   <str> '065286', '002710', '007146', '031494', '176999'\n$ ticker                                                  <str> 'AEHR', 'STZ', 'MKC', 'PENG', 'SAR'\n$ ibes_ticker                                             <str> 'AEHR', 'CDG2', 'MCCR', '01MJ', 'GSIC'\n$ keydevid                                                <i64> 1962408965, 1958585655, 1960022996, 1960764170, 1962093141\n$ companyid                                               <i64> 24413, 258589, 181176, 429150870, 29730115\n$ call_time_et                 <datetime[ns, America/New_York]> 2025-10-06 17:00:00-04:00, 2025-10-07 08:00:00-04:00, 2025-10-07 08:00:00-04:00, 2025-10-07 16:30:00-04:00, 2025-10-08 10:00:00-04:00\n$ call_utc                                  <datetime[ns, UTC]> 2025-10-06 21:00:00+00:00, 2025-10-07 12:00:00+00:00, 2025-10-07 12:00:00+00:00, 2025-10-07 20:30:00+00:00, 2025-10-08 14:00:00+00:00\n$ transcript_available_at_utc               <datetime[ns, UTC]> 2025-10-06 23:15:48+00:00, 2025-10-07 13:03:21+00:00, 2025-10-07 13:17:29+00:00, 2025-10-07 21:32:56+00:00, 2025-10-08 15:36:13+00:00\n$ event_date                                     <datetime[ns]> 2025-10-07 00:00:00, 2025-10-07 00:00:00, 2025-10-07 00:00:00, 2025-10-08 00:00:00, 2025-10-08 00:00:00\n$ session                                                 <str> 'post_close', 'pre_open', 'pre_open', 'post_close', 'intraday'\n$ next_open_et                 <datetime[ns, America/New_York]> 2025-10-07 09:30:00-04:00, 2025-10-07 09:30:00-04:00, 2025-10-07 09:30:00-04:00, 2025-10-08 09:30:00-04:00, 2025-10-09 09:30:00-04:00\n$ transcript_lag_hours                                    <f64> 2.263333333333333, 1.0558333333333334, 1.291388888888889, 1.048888888888889, 1.603611111111111\n$ transcript_ready_before_open                           <bool> True, True, True, True, True\n$ season                                                  <str> '2025Q4', '2025Q4', '2025Q4', '2025Q4', '2025Q4'\n$ week                                                    <i64> 1, 1, 1, 1, 1\n$ half                                                    <str> 'early', 'early', 'early', 'early', 'early'\n$ fpedats                                        <datetime[ns]> 2025-08-31 00:00:00, 2025-08-31 00:00:00, 2025-08-31 00:00:00, 2025-08-31 00:00:00, 2025-08-31 00:00:00\n$ anndats_act                                    <datetime[ns]> 2025-10-06 00:00:00, 2025-10-06 00:00:00, 2025-10-07 00:00:00, 2025-10-07 00:00:00, 2025-10-07 00:00:00\n$ eps_actual                                              <f64> 0.01, 3.63, 0.85, 0.43, 0.84\n$ eps_consensus                                           <f64> 0.0, 3.44, 0.82, 0.38, 0.68\n$ coverage                                                <f64> 3.0, 18.0, 10.0, 8.0, 8.0\n$ dispersion                                              <f64> 0.04, 0.24, 0.02, 0.04, 0.05\n$ price_pre                                               <f64> 31.65, 138.71, 68.29, 27.0, 23.35\n$ surprise_pct                                            <f64> 0.0315955766192733, 0.1369764256362194, 0.04393029726167817, 0.18518518518518515, 0.685224839400428\n$ ff12                                                    <str> 'BusEq', 'NoDur', 'NoDur', 'BusEq', 'Fin'\n$ r_cc                                                    <f64> -0.173776, 0.010309, -0.039098, -0.160185, -0.047109\n$ r_on                                                    <f64> -0.19273333843212237, 0.04174147638076198, -0.012300519658640652, -0.1781479669239251, 0.0021415460674156783\n$ r_id                                                    <f64> 0.023483365949119372, -0.030173010380622922, -0.0271312083024462, 0.02185669220369535, -0.04914529914529908\n$ r_m                                                     <f64> -0.004801, -0.004801, -0.004801, 0.006644, 0.006644\n$ r_m_on                                                  <f64> 0.0015393855955343483, 0.0015393855955343483, 0.0015393855955343483, 0.00270006461529193, 0.00270006461529193\n$ r_m_id                                                  <f64> -0.0063306402990475075, -0.0063306402990475075, -0.0063306402990475075, 0.003933315179571073, 0.003933315179571073\n$ r_abn                                                   <f64> -0.168975, 0.01511, -0.034297, -0.166829, -0.053753\n$ r_abn_on                                                <f64> -0.19427272402765672, 0.04020209078522763, -0.013839905254175, -0.180848031539217, -0.000558518547876252\n$ r_abn_id                                                <f64> 0.02981400624816688, -0.023842370081575415, -0.02080056800339869, 0.017923377024124276, -0.053078614324870155\n$ drift_5d                                                <f64> 0.052059400668333256, 0.01631362583570506, 0.018064568584339247, 0.00923461533194514, 0.006740853522786527\n\n",
+      "last_dates": {
+        "min": "2026-08-14 00:00:00",
+        "max": "2026-08-14 00:00:00"
+      },
+      "row_count": 5373,
+      "columns": [
+        {
+          "name": "event_id",
+          "dtype": "string"
+        },
+        {
+          "name": "permno",
+          "dtype": "int64"
+        },
+        {
+          "name": "gvkey",
+          "dtype": "string"
+        },
+        {
+          "name": "ticker",
+          "dtype": "string"
+        },
+        {
+          "name": "ibes_ticker",
+          "dtype": "string"
+        },
+        {
+          "name": "keydevid",
+          "dtype": "int64"
+        },
+        {
+          "name": "companyid",
+          "dtype": "int64"
+        },
+        {
+          "name": "call_time_et",
+          "dtype": "datetime[ns, America/New_York]"
+        },
+        {
+          "name": "call_utc",
+          "dtype": "datetime[ns, UTC]"
+        },
+        {
+          "name": "transcript_available_at_utc",
+          "dtype": "datetime[ns, UTC]"
+        },
+        {
+          "name": "event_date",
+          "dtype": "datetime[ns]"
+        },
+        {
+          "name": "session",
+          "dtype": "string"
+        },
+        {
+          "name": "next_open_et",
+          "dtype": "datetime[ns, America/New_York]"
+        },
+        {
+          "name": "transcript_lag_hours",
+          "dtype": "float64"
+        },
+        {
+          "name": "transcript_ready_before_open",
+          "dtype": "boolean"
+        },
+        {
+          "name": "season",
+          "dtype": "string"
+        },
+        {
+          "name": "week",
+          "dtype": "int64"
+        },
+        {
+          "name": "half",
+          "dtype": "string"
+        },
+        {
+          "name": "fpedats",
+          "dtype": "datetime[ns]"
+        },
+        {
+          "name": "anndats_act",
+          "dtype": "datetime[ns]"
+        },
+        {
+          "name": "eps_actual",
+          "dtype": "float64"
+        },
+        {
+          "name": "eps_consensus",
+          "dtype": "float64"
+        },
+        {
+          "name": "coverage",
+          "dtype": "float64"
+        },
+        {
+          "name": "dispersion",
+          "dtype": "float64"
+        },
+        {
+          "name": "price_pre",
+          "dtype": "float64"
+        },
+        {
+          "name": "surprise_pct",
+          "dtype": "float64"
+        },
+        {
+          "name": "ff12",
+          "dtype": "string"
+        },
+        {
+          "name": "r_cc",
+          "dtype": "float64"
+        },
+        {
+          "name": "r_on",
+          "dtype": "float64"
+        },
+        {
+          "name": "r_id",
+          "dtype": "float64"
+        },
+        {
+          "name": "r_m",
+          "dtype": "float64"
+        },
+        {
+          "name": "r_m_on",
+          "dtype": "float64"
+        },
+        {
+          "name": "r_m_id",
+          "dtype": "float64"
+        },
+        {
+          "name": "r_abn",
+          "dtype": "float64"
+        },
+        {
+          "name": "r_abn_on",
+          "dtype": "float64"
+        },
+        {
+          "name": "r_abn_id",
+          "dtype": "float64"
+        },
+        {
+          "name": "drift_5d",
+          "dtype": "float64"
+        }
+      ],
+      "date_range": {
+        "first": "2025-10-07T00:00:00",
+        "last": "2026-08-14T00:00:00"
+      },
+      "date_col": "event_date",
+      "license": "Licensed via the university's WRDS subscription; raw and derived data are not committed or redistributed.",
+      "providers": [
+        "WRDS"
+      ],
+      "pull_method": "src/clean_events.py, built from the raw pulls above",
+      "sources": [
+        "ibes_statsum_quarterly",
+        "ciq_transcript_events",
+        "link_ibes_crsp_link",
+        "link_ciq_gvkey",
+        "link_ccm_link",
+        "crsp_daily",
+        "crsp_vti_daily",
+        "live_prices",
+        "live_vti_daily",
+        "compustat_sic"
+      ],
+      "docs": {
+        "text": "Cleaning only, no analysis. Built by src/clean_events.py; each filter's counts are in clean_events_funnel. Prices and the return legs (close to close, overnight, intraday, VTI-adjusted, 5-day drift) come from src/event_returns.py.",
+        "content_hash": "sha256:25cc8ab2897d987795e5bb1f87775ba7ec09fa3f97c3c0fe1d483c762f11c02a"
+      }
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events#event_id",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events",
+        "part": "event_id"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "column": "event_id",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events#permno",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events",
+        "part": "permno"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "column": "permno",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events#gvkey",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events",
+        "part": "gvkey"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "column": "gvkey",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events#ticker",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events",
+        "part": "ticker"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "column": "ticker",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events#ibes_ticker",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events",
+        "part": "ibes_ticker"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "column": "ibes_ticker",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events#keydevid",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events",
+        "part": "keydevid"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "column": "keydevid",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events#companyid",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events",
+        "part": "companyid"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "column": "companyid",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events#call_time_et",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events",
+        "part": "call_time_et"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "column": "call_time_et",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events#call_utc",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events",
+        "part": "call_utc"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "column": "call_utc",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events#transcript_available_at_utc",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events",
+        "part": "transcript_available_at_utc"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "column": "transcript_available_at_utc",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events#session",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events",
+        "part": "session"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "column": "session",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events#next_open_et",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events",
+        "part": "next_open_et"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "column": "next_open_et",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events#transcript_lag_hours",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events",
+        "part": "transcript_lag_hours"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "column": "transcript_lag_hours",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events#transcript_ready_before_open",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events",
+        "part": "transcript_ready_before_open"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "column": "transcript_ready_before_open",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events#season",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events",
+        "part": "season"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "column": "season",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events#week",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events",
+        "part": "week"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "column": "week",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events#half",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events",
+        "part": "half"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "column": "half",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events#fpedats",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events",
+        "part": "fpedats"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "column": "fpedats",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events#anndats_act",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events",
+        "part": "anndats_act"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "column": "anndats_act",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events#eps_actual",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events",
+        "part": "eps_actual"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "column": "eps_actual",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events#eps_consensus",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events",
+        "part": "eps_consensus"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "column": "eps_consensus",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events#coverage",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events",
+        "part": "coverage"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "column": "coverage",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events#dispersion",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events",
+        "part": "dispersion"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "column": "dispersion",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events#price_pre",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events",
+        "part": "price_pre"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "column": "price_pre",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events#surprise_pct",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events",
+        "part": "surprise_pct"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "column": "surprise_pct",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events#ff12",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events",
+        "part": "ff12"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "column": "ff12",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events#r_cc",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events",
+        "part": "r_cc"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "column": "r_cc",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events#r_on",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events",
+        "part": "r_on"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "column": "r_on",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events#r_id",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events",
+        "part": "r_id"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "column": "r_id",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events#r_m",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events",
+        "part": "r_m"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "column": "r_m",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events#r_m_on",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events",
+        "part": "r_m_on"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "column": "r_m_on",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events#r_m_id",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events",
+        "part": "r_m_id"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "column": "r_m_id",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events#r_abn",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events",
+        "part": "r_abn"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "column": "r_abn",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events#r_abn_on",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events",
+        "part": "r_abn_on"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "column": "r_abn_on",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events#r_abn_id",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events",
+        "part": "r_abn_id"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "column": "r_abn_id",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events#drift_5d",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events",
+        "part": "drift_5d"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events",
+      "column": "drift_5d",
+      "declared": false
+    },
+    {
+      "kind": "Dataframe",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events_funnel",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events_funnel"
+      },
+      "pipeline": "nick-bahier/p17_koijen_levy_2026",
+      "name": "Cleaning funnel",
+      "description": "Event counts after each cleaning step, by season and week of announcement.",
+      "location": {
+        "kind": "file",
+        "path": "_data/clean_events_funnel.parquet",
+        "modified_at": "2026-12-08T05:54:06Z"
+      },
+      "content_hash": "sha256:a0a051ff1ac2f147f3fe32e121d98c7fc8e569895f6cc6809fa6172df99aad8f",
+      "size_bytes": 4433,
+      "glimpse": "Rows: 175\nColumns: 4\n$ step             <str> 'I/B/E/S announcements in a season window', 'I/B/E/S announcements in a season window', 'I/B/E/S announcements in a season window', 'I/B/E/S announcements in a season window', 'I/B/E/S announcements in a season window'\n$ season           <str> '2025Q4', '2025Q4', '2025Q4', '2025Q4', '2025Q4'\n$ week_of <datetime[ns]> 2025-09-29 00:00:00, 2025-10-06 00:00:00, 2025-10-13 00:00:00, 2025-10-20 00:00:00, 2025-10-27 00:00:00\n$ n                <i64> 18, 22, 93, 382, 845\n\n",
+      "last_dates": {
+        "min": "2026-08-17 00:00:00",
+        "max": "2026-08-17 00:00:00"
+      },
+      "row_count": 175,
+      "columns": [
+        {
+          "name": "step",
+          "dtype": "string"
+        },
+        {
+          "name": "season",
+          "dtype": "string"
+        },
+        {
+          "name": "week_of",
+          "dtype": "datetime[ns]"
+        },
+        {
+          "name": "n",
+          "dtype": "int64"
+        }
+      ],
+      "date_range": {
+        "first": "2025-09-29T00:00:00",
+        "last": "2026-08-17T00:00:00"
+      },
+      "date_col": "week_of",
+      "license": "Licensed via the university's WRDS subscription; raw and derived data are not committed or redistributed.",
+      "providers": [
+        "WRDS"
+      ],
+      "pull_method": "src/clean_events.py",
+      "sources": [
+        "I/B/E/S",
+        "Capital IQ Transcripts"
+      ],
+      "docs": {
+        "text": "Counts only. Used for the filter table and the coverage-through-time figure.",
+        "content_hash": "sha256:4981980be6512a451c283d21b52bee2de0cb613885a54e8d95bde553151fad6b"
+      }
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events_funnel#step",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events_funnel",
+        "part": "step"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events_funnel",
+      "column": "step",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events_funnel#season",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events_funnel",
+        "part": "season"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events_funnel",
+      "column": "season",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:clean_events_funnel#n",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "clean_events_funnel",
+        "part": "n"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:clean_events_funnel",
+      "column": "n",
+      "declared": false
+    },
+    {
+      "kind": "Dataframe",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:compustat_eps",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "compustat_eps"
+      },
+      "pipeline": "nick-bahier/p17_koijen_levy_2026",
+      "name": "Compustat quarterly EPS",
+      "description": "Basic and diluted quarterly EPS excluding extraordinary items, used to reconcile the I/B/E/S actuals.",
+      "location": {
+        "kind": "file",
+        "path": "_data/compustat_eps.parquet",
+        "modified_at": "2026-12-08T05:55:14Z"
+      },
+      "content_hash": "sha256:0252290eecb911ea76ab4b804e6d74cd7860972391e53b759ec810f612af9a14",
+      "size_bytes": 419181,
+      "glimpse": "Rows: 93127\nColumns: 5\n$ gvkey             <str> '001004', '001004', '001004', '001004', '001004'\n$ datadate <datetime[ns]> 2025-02-28 00:00:00, 2025-05-31 00:00:00, 2025-08-31 00:00:00, 2025-11-30 00:00:00, 2026-02-28 00:00:00\n$ rdq      <datetime[ns]> 2025-03-27 00:00:00, 2025-07-16 00:00:00, 2025-09-23 00:00:00, 2026-01-06 00:00:00, 2026-03-24 00:00:00\n$ epspxq            <f64> -0.25, 0.95, 0.96, 0.91, 1.72\n$ epsfxq            <f64> -0.25, 0.95, 0.95, 0.9, 1.71\n\n",
+      "last_dates": {
+        "min": "2026-10-31 00:00:00",
+        "max": "2026-11-30 00:00:00"
+      },
+      "row_count": 93127,
+      "columns": [
+        {
+          "name": "gvkey",
+          "dtype": "string"
+        },
+        {
+          "name": "datadate",
+          "dtype": "datetime[ns]"
+        },
+        {
+          "name": "rdq",
+          "dtype": "datetime[ns]"
+        },
+        {
+          "name": "epspxq",
+          "dtype": "float64"
+        },
+        {
+          "name": "epsfxq",
+          "dtype": "float64"
+        }
+      ],
+      "date_range": {
+        "first": "2025-02-28T00:00:00",
+        "last": "2026-11-30T00:00:00"
+      },
+      "date_col": "datadate",
+      "license": "Licensed via the university's WRDS subscription; raw and derived data are not committed or redistributed.",
+      "providers": [
+        "S&P Global via WRDS"
+      ],
+      "pull_method": "src/pull_compustat_eps.py, WRDS SQL query",
+      "sources": [
+        "Compustat Fundamentals Quarterly (comp.fundq)"
+      ],
+      "docs": {
+        "text": "Raw pull with standard industrial, standardized, domestic, consolidated filters.",
+        "content_hash": "sha256:ce0e19f8315e40c429eb29b8d6658ef8283320014c40a598d0fbd37046622214"
+      }
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:compustat_eps#gvkey",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "compustat_eps",
+        "part": "gvkey"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:compustat_eps",
+      "column": "gvkey",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:compustat_eps#rdq",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "compustat_eps",
+        "part": "rdq"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:compustat_eps",
+      "column": "rdq",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:compustat_eps#epspxq",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "compustat_eps",
+        "part": "epspxq"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:compustat_eps",
+      "column": "epspxq",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:compustat_eps#epsfxq",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "compustat_eps",
+        "part": "epsfxq"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:compustat_eps",
+      "column": "epsfxq",
+      "declared": false
+    },
+    {
+      "kind": "Dataframe",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:compustat_sic",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "compustat_sic"
+      },
+      "pipeline": "nick-bahier/p17_koijen_levy_2026",
+      "name": "Compustat SIC codes",
+      "description": "Compustat header SIC code for each gvkey, mapped to the Fama-French 12 industries.",
+      "location": {
+        "kind": "file",
+        "path": "_data/compustat_sic.parquet",
+        "modified_at": "2026-12-08T05:52:56Z"
+      },
+      "content_hash": "sha256:002b2d231e190135f4dfe72e43f72e1f7c47bb2cb4fe694090beb18e7d8b24c7",
+      "size_bytes": 1376365,
+      "glimpse": "Rows: 58916\nColumns: 3\n$ gvkey <str> '001000', '001001', '001002', '001003', '001004'\n$ conm  <str> 'A & E PLASTIK PAK INC', 'A & M FOOD SERVICES INC', 'AAI CORP', 'A.A. IMPORTING CO INC', 'AAR CORP'\n$ sic   <i64> 3089, 5812, 3825, 5712, 5080\n\n",
+      "last_dates": {
+        "min": "N/A",
+        "max": "N/A"
+      },
+      "row_count": 58916,
+      "columns": [
+        {
+          "name": "gvkey",
+          "dtype": "string"
+        },
+        {
+          "name": "conm",
+          "dtype": "string"
+        },
+        {
+          "name": "sic",
+          "dtype": "int64"
+        }
+      ],
+      "license": "Licensed via the university's WRDS subscription; raw and derived data are not committed or redistributed.",
+      "providers": [
+        "S&P Global via WRDS"
+      ],
+      "pull_method": "src/pull_compustat_sic.py, WRDS SQL query",
+      "sources": [
+        "Compustat company header (comp.company)"
+      ],
+      "docs": {
+        "text": "Raw pull. The SIC is the current header code rather than the code on the event date. The industry mapping follows Ken French's Siccodes12 definitions, with the money industry labelled Fin as in the paper.",
+        "content_hash": "sha256:fa8d7f1a8c4d8a226fa5325dd04d859bc07b375adf33953448af4d9956cd91c0"
+      }
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:compustat_sic#gvkey",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "compustat_sic",
+        "part": "gvkey"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:compustat_sic",
+      "column": "gvkey",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:compustat_sic#conm",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "compustat_sic",
+        "part": "conm"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:compustat_sic",
+      "column": "conm",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:compustat_sic#sic",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "compustat_sic",
+        "part": "sic"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:compustat_sic",
+      "column": "sic",
+      "declared": false
+    },
+    {
+      "kind": "Dataframe",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:crsp_daily",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "crsp_daily"
+      },
+      "pipeline": "nick-bahier/p17_koijen_levy_2026",
+      "name": "CRSP daily stock file",
+      "description": "Daily open, close, total return and price return for every CRSP security, September 2025 to December 2026.",
+      "location": {
+        "kind": "file",
+        "path": "_data/crsp_daily.parquet",
+        "modified_at": "2026-12-08T05:52:52Z"
+      },
+      "content_hash": "sha256:8b35fd6568ce614cb4cee78693e30291576b6dc9b734d0c36a2044964a55873a",
+      "size_bytes": 12457583,
+      "glimpse": "Rows: 891133\nColumns: 7\n$ permno           <i64> 10026, 10026, 10026, 10026, 10026\n$ date    <datetime[ns]> 2025-09-02 00:00:00, 2025-09-03 00:00:00, 2025-09-04 00:00:00, 2025-09-05 00:00:00, 2025-09-08 00:00:00\n$ openprc          <f64> 111.43, 108.5, 108.83, 108.3, 108.94\n$ prc              <f64> 109.32, 108.85, 108.3, 109.0, 108.34\n$ ret              <f64> -0.020167, -0.004299, -0.005053, 0.006464, -0.006055\n$ retx             <f64> -0.020167, -0.004299, -0.005053, 0.006464, -0.006055\n$ cfacpr           <f64> 1.0, 1.0, 1.0, 1.0, 1.0\n\n",
+      "last_dates": {
+        "min": "2025-12-31 00:00:00",
+        "max": "2025-12-31 00:00:00"
+      },
+      "row_count": 891133,
+      "columns": [
+        {
+          "name": "permno",
+          "dtype": "int64"
+        },
+        {
+          "name": "date",
+          "dtype": "datetime[ns]"
+        },
+        {
+          "name": "openprc",
+          "dtype": "float64"
+        },
+        {
+          "name": "prc",
+          "dtype": "float64"
+        },
+        {
+          "name": "ret",
+          "dtype": "float64"
+        },
+        {
+          "name": "retx",
+          "dtype": "float64"
+        },
+        {
+          "name": "cfacpr",
+          "dtype": "float64"
+        }
+      ],
+      "date_range": {
+        "first": "2025-09-02T00:00:00",
+        "last": "2025-12-31T00:00:00"
+      },
+      "date_col": "date",
+      "license": "Licensed via the university's WRDS subscription; raw and derived data are not committed or redistributed.",
+      "providers": [
+        "CRSP via WRDS"
+      ],
+      "pull_method": "src/pull_crsp_daily.py, WRDS SQL query",
+      "sources": [
+        "CRSP daily stock file, CIZ format (crsp.dsf_v2)"
+      ],
+      "docs": {
+        "text": "Raw pull with CIZ columns renamed to SIZ names (openprc, prc, ret, retx, cfacpr). A negative prc is a bid/ask midpoint. src/event_returns.py splits each event-day return into overnight and intraday legs.",
+        "content_hash": "sha256:298a6d4b2c7784f0393115efc1434f4b995eb74aa376dba733d86f70066b7ff8"
+      }
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:crsp_daily#permno",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "crsp_daily",
+        "part": "permno"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:crsp_daily",
+      "column": "permno",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:crsp_daily#openprc",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "crsp_daily",
+        "part": "openprc"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:crsp_daily",
+      "column": "openprc",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:crsp_daily#prc",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "crsp_daily",
+        "part": "prc"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:crsp_daily",
+      "column": "prc",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:crsp_daily#ret",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "crsp_daily",
+        "part": "ret"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:crsp_daily",
+      "column": "ret",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:crsp_daily#retx",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "crsp_daily",
+        "part": "retx"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:crsp_daily",
+      "column": "retx",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:crsp_daily#cfacpr",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "crsp_daily",
+        "part": "cfacpr"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:crsp_daily",
+      "column": "cfacpr",
+      "declared": false
+    },
+    {
+      "kind": "Dataframe",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:crsp_vti_daily",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "crsp_vti_daily"
+      },
+      "pipeline": "nick-bahier/p17_koijen_levy_2026",
+      "name": "Market proxy (VTI) daily",
+      "description": "Daily open, close and total return of the Vanguard Total Stock Market ETF, the paper's market proxy.",
+      "location": {
+        "kind": "file",
+        "path": "_data/crsp_vti_daily.parquet",
+        "modified_at": "2026-12-08T05:52:52Z"
+      },
+      "content_hash": "sha256:a78e90c74e172f9067988666f77ebbb0302a6f51c7fd686ffc7237aa38ebba71",
+      "size_bytes": 8177,
+      "glimpse": "Rows: 85\nColumns: 7\n$ permno           <i64> 90878, 90878, 90878, 90878, 90878\n$ date    <datetime[ns]> 2025-09-02 00:00:00, 2025-09-03 00:00:00, 2025-09-04 00:00:00, 2025-09-05 00:00:00, 2025-09-08 00:00:00\n$ openprc          <f64> 314.52, 317.04, 317.84, 321.61, 320.44\n$ prc              <f64> 315.99, 317.33, 320.14, 319.55, 320.57\n$ ret              <f64> -0.006945, 0.004241, 0.008855, -0.001843, 0.003192\n$ retx             <f64> -0.006945, 0.004241, 0.008855, -0.001843, 0.003192\n$ cfacpr           <f64> 1.0, 1.0, 1.0, 1.0, 1.0\n\n",
+      "last_dates": {
+        "min": "2025-12-31 00:00:00",
+        "max": "2025-12-31 00:00:00"
+      },
+      "row_count": 85,
+      "columns": [
+        {
+          "name": "permno",
+          "dtype": "int64"
+        },
+        {
+          "name": "date",
+          "dtype": "datetime[ns]"
+        },
+        {
+          "name": "openprc",
+          "dtype": "float64"
+        },
+        {
+          "name": "prc",
+          "dtype": "float64"
+        },
+        {
+          "name": "ret",
+          "dtype": "float64"
+        },
+        {
+          "name": "retx",
+          "dtype": "float64"
+        },
+        {
+          "name": "cfacpr",
+          "dtype": "float64"
+        }
+      ],
+      "date_range": {
+        "first": "2025-09-02T00:00:00",
+        "last": "2025-12-31T00:00:00"
+      },
+      "date_col": "date",
+      "license": "Licensed via the university's WRDS subscription; raw and derived data are not committed or redistributed.",
+      "providers": [
+        "CRSP via WRDS"
+      ],
+      "pull_method": "src/pull_crsp_daily.py, WRDS SQL query on the VTI permno",
+      "sources": [
+        "CRSP daily stock file, CIZ format (crsp.dsf_v2)"
+      ],
+      "docs": {
+        "text": "Raw pull. Market-adjusted returns subtract the same leg of this series.",
+        "content_hash": "sha256:b3eaa0c4642d70d9c0678583487994daa3280a29436835589dc395058a13a1c1"
+      }
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:crsp_vti_daily#permno",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "crsp_vti_daily",
+        "part": "permno"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:crsp_vti_daily",
+      "column": "permno",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:crsp_vti_daily#openprc",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "crsp_vti_daily",
+        "part": "openprc"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:crsp_vti_daily",
+      "column": "openprc",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:crsp_vti_daily#prc",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "crsp_vti_daily",
+        "part": "prc"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:crsp_vti_daily",
+      "column": "prc",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:crsp_vti_daily#ret",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "crsp_vti_daily",
+        "part": "ret"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:crsp_vti_daily",
+      "column": "ret",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:crsp_vti_daily#retx",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "crsp_vti_daily",
+        "part": "retx"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:crsp_vti_daily",
+      "column": "retx",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:crsp_vti_daily#cfacpr",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "crsp_vti_daily",
+        "part": "cfacpr"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:crsp_vti_daily",
+      "column": "cfacpr",
+      "declared": false
+    },
+    {
+      "kind": "Dataframe",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:extension_r2_by_week",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "extension_r2_by_week"
+      },
+      "pipeline": "nick-bahier/p17_koijen_levy_2026",
+      "name": "Extension: R² by return leg through the season",
+      "description": "R² and its 99% bootstrap interval of the earnings surprise and each language model on the close-to-close, overnight, intraday and 5-day drift returns, using every event up to each reporting week.",
+      "location": {
+        "kind": "file",
+        "path": "_data/extension_r2_by_week.parquet",
+        "modified_at": "2026-12-09T03:16:18Z"
+      },
+      "content_hash": "sha256:8913c7388ac4c26417e95042938bee21c6cdebd875c548f1261af065efd6e054",
+      "size_bytes": 10560,
+      "glimpse": "Rows: 200\nColumns: 8\n$ season <str> '2025Q4', '2025Q4', '2025Q4', '2025Q4', '2025Q4'\n$ week   <i64> 2, 2, 2, 2, 2\n$ return <str> 'close to close', 'overnight', 'intraday', '5-day drift', 'close to close'\n$ signal <str> 'surprise_pct', 'surprise_pct', 'surprise_pct', 'surprise_pct', 'gemini_full'\n$ n      <i64> 90, 90, 90, 90, 90\n$ r2     <f64> 0.01481426391413565, 0.0712273809240539, 0.021722485130158287, 0.011674040109891926, 0.025145966980426482\n$ r2_lo  <f64> 1.1369671918176094e-05, 0.000304225801464717, 4.06040502378857e-06, 6.116155588459243e-07, 4.299546609645717e-06\n$ r2_hi  <f64> 0.14196401525145053, 0.25116439122679146, 0.16742952596305735, 0.13457270439328722, 0.19552374371790976\n\n",
+      "last_dates": {
+        "min": "N/A",
+        "max": "N/A"
+      },
+      "row_count": 200,
+      "columns": [
+        {
+          "name": "season",
+          "dtype": "string"
+        },
+        {
+          "name": "week",
+          "dtype": "int64"
+        },
+        {
+          "name": "return",
+          "dtype": "string"
+        },
+        {
+          "name": "signal",
+          "dtype": "string"
+        },
+        {
+          "name": "n",
+          "dtype": "int64"
+        },
+        {
+          "name": "r2",
+          "dtype": "float64"
+        },
+        {
+          "name": "r2_lo",
+          "dtype": "float64"
+        },
+        {
+          "name": "r2_hi",
+          "dtype": "float64"
+        }
+      ],
+      "license": "Licensed via the university's WRDS subscription; raw and derived data are not committed or redistributed.",
+      "providers": [
+        "Derived"
+      ],
+      "pull_method": "src/extension_by_week.py",
+      "sources": [
+        "clean_events",
+        "predictions"
+      ],
+      "docs": {
+        "text": "Ranks are taken within the events seen so far, as a live tracker would. A model's rows appear once its prediction logs are committed. Weeks with fewer than 30 events so far are left out.",
+        "content_hash": "sha256:9e136ef8bda1e578b56ab23f439a0253044cc823e56b51a6b7a217f1c90903ef"
+      }
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:extension_r2_by_week#season",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "extension_r2_by_week",
+        "part": "season"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:extension_r2_by_week",
+      "column": "season",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:extension_r2_by_week#week",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "extension_r2_by_week",
+        "part": "week"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:extension_r2_by_week",
+      "column": "week",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:extension_r2_by_week#return",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "extension_r2_by_week",
+        "part": "return"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:extension_r2_by_week",
+      "column": "return",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:extension_r2_by_week#signal",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "extension_r2_by_week",
+        "part": "signal"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:extension_r2_by_week",
+      "column": "signal",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:extension_r2_by_week#n",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "extension_r2_by_week",
+        "part": "n"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:extension_r2_by_week",
+      "column": "n",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:extension_r2_by_week#r2",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "extension_r2_by_week",
+        "part": "r2"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:extension_r2_by_week",
+      "column": "r2",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:extension_r2_by_week#r2_lo",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "extension_r2_by_week",
+        "part": "r2_lo"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:extension_r2_by_week",
+      "column": "r2_lo",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:extension_r2_by_week#r2_hi",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "extension_r2_by_week",
+        "part": "r2_hi"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:extension_r2_by_week",
+      "column": "r2_hi",
+      "declared": false
+    },
+    {
+      "kind": "Dataframe",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:ibes_statsum_quarterly",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "ibes_statsum_quarterly"
+      },
+      "pipeline": "nick-bahier/p17_koijen_levy_2026",
+      "name": "I/B/E/S quarterly EPS consensus snapshots",
+      "description": "Monthly consensus snapshots of next-quarter EPS for US firms with the actual EPS and its announcement date attached.",
+      "location": {
+        "kind": "file",
+        "path": "_data/ibes_statsum_quarterly.parquet",
+        "modified_at": "2026-12-08T05:52:16Z"
+      },
+      "content_hash": "sha256:ee7b791f0adcb99d3dda91962b5a57ae7bc5610e2ec8a8cf67c1e08e7c15a6e3",
+      "size_bytes": 588087,
+      "glimpse": "Rows: 46510\nColumns: 14\n$ ticker               <str> '000Y', '000Y', '000Y', '000Y', '000Y'\n$ cusip                <str> '90400D10', '90400D10', '90400D10', '90400D10', '90400D10'\n$ oftic                <str> 'RARE', 'RARE', 'RARE', 'RARE', 'RARE'\n$ cname                <str> 'ULTRAGENYX', 'ULTRAGENYX', 'ULTRAGENYX', 'ULTRAGENYX', 'ULTRAGENYX'\n$ statpers    <datetime[ns]> 2025-08-14 00:00:00, 2025-09-18 00:00:00, 2025-10-16 00:00:00, 2025-11-20 00:00:00, 2025-12-18 00:00:00\n$ fpedats     <datetime[ns]> 2025-09-30 00:00:00, 2025-09-30 00:00:00, 2025-09-30 00:00:00, 2025-12-31 00:00:00, 2025-12-31 00:00:00\n$ numest               <f64> 19.0, 19.0, 19.0, 17.0, 18.0\n$ meanest              <f64> -1.24, -1.23, -1.23, -1.18, -1.17\n$ medest               <f64> -1.29, -1.24, -1.24, -1.16, -1.14\n$ stdev                <f64> 0.12, 0.12, 0.12, 0.3, 0.3\n$ actual               <f64> -1.81, -1.81, -1.81, -1.29, -1.29\n$ curr_act             <str> 'USD', 'USD', 'USD', 'USD', 'USD'\n$ anndats_act <datetime[ns]> 2025-11-04 00:00:00, 2025-11-04 00:00:00, 2025-11-04 00:00:00, 2026-02-12 00:00:00, 2026-02-12 00:00:00\n$ anntims_act          <str> '16:05:00', '16:05:00', '16:05:00', '16:01:00', '16:01:00'\n\n",
+      "last_dates": {
+        "min": "2026-08-20 00:00:00",
+        "max": "2026-08-20 00:00:00"
+      },
+      "row_count": 46510,
+      "columns": [
+        {
+          "name": "ticker",
+          "dtype": "string"
+        },
+        {
+          "name": "cusip",
+          "dtype": "string"
+        },
+        {
+          "name": "oftic",
+          "dtype": "string"
+        },
+        {
+          "name": "cname",
+          "dtype": "string"
+        },
+        {
+          "name": "statpers",
+          "dtype": "datetime[ns]"
+        },
+        {
+          "name": "fpedats",
+          "dtype": "datetime[ns]"
+        },
+        {
+          "name": "numest",
+          "dtype": "float64"
+        },
+        {
+          "name": "meanest",
+          "dtype": "float64"
+        },
+        {
+          "name": "medest",
+          "dtype": "float64"
+        },
+        {
+          "name": "stdev",
+          "dtype": "float64"
+        },
+        {
+          "name": "actual",
+          "dtype": "float64"
+        },
+        {
+          "name": "curr_act",
+          "dtype": "string"
+        },
+        {
+          "name": "anndats_act",
+          "dtype": "datetime[ns]"
+        },
+        {
+          "name": "anntims_act",
+          "dtype": "string"
+        }
+      ],
+      "date_range": {
+        "first": "2025-09-02T00:00:00",
+        "last": "2026-08-20T00:00:00"
+      },
+      "date_col": "anndats_act",
+      "license": "Licensed via the university's WRDS subscription; raw and derived data are not committed or redistributed.",
+      "providers": [
+        "LSEG (Refinitiv) via WRDS"
+      ],
+      "pull_method": "src/pull_ibes.py, WRDS SQL query",
+      "sources": [
+        "I/B/E/S summary history (tr_ibes.statsum_epsus)"
+      ],
+      "docs": {
+        "text": "Raw snapshots; the last snapshot strictly before the announcement is chosen in clean_events.py. Actuals may appear in two currencies, so curr_act is kept.",
+        "content_hash": "sha256:8ddb2ce402dd4dcffdccbfac91f5e1a4d7d0c777d33a7d05ec3c5897f3cb100c"
+      }
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:ibes_statsum_quarterly#ticker",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "ibes_statsum_quarterly",
+        "part": "ticker"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:ibes_statsum_quarterly",
+      "column": "ticker",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:ibes_statsum_quarterly#cusip",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "ibes_statsum_quarterly",
+        "part": "cusip"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:ibes_statsum_quarterly",
+      "column": "cusip",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:ibes_statsum_quarterly#oftic",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "ibes_statsum_quarterly",
+        "part": "oftic"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:ibes_statsum_quarterly",
+      "column": "oftic",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:ibes_statsum_quarterly#cname",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "ibes_statsum_quarterly",
+        "part": "cname"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:ibes_statsum_quarterly",
+      "column": "cname",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:ibes_statsum_quarterly#statpers",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "ibes_statsum_quarterly",
+        "part": "statpers"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:ibes_statsum_quarterly",
+      "column": "statpers",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:ibes_statsum_quarterly#fpedats",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "ibes_statsum_quarterly",
+        "part": "fpedats"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:ibes_statsum_quarterly",
+      "column": "fpedats",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:ibes_statsum_quarterly#numest",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "ibes_statsum_quarterly",
+        "part": "numest"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:ibes_statsum_quarterly",
+      "column": "numest",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:ibes_statsum_quarterly#meanest",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "ibes_statsum_quarterly",
+        "part": "meanest"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:ibes_statsum_quarterly",
+      "column": "meanest",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:ibes_statsum_quarterly#medest",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "ibes_statsum_quarterly",
+        "part": "medest"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:ibes_statsum_quarterly",
+      "column": "medest",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:ibes_statsum_quarterly#stdev",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "ibes_statsum_quarterly",
+        "part": "stdev"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:ibes_statsum_quarterly",
+      "column": "stdev",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:ibes_statsum_quarterly#actual",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "ibes_statsum_quarterly",
+        "part": "actual"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:ibes_statsum_quarterly",
+      "column": "actual",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:ibes_statsum_quarterly#curr_act",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "ibes_statsum_quarterly",
+        "part": "curr_act"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:ibes_statsum_quarterly",
+      "column": "curr_act",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:ibes_statsum_quarterly#anntims_act",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "ibes_statsum_quarterly",
+        "part": "anntims_act"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:ibes_statsum_quarterly",
+      "column": "anntims_act",
+      "declared": false
+    },
+    {
+      "kind": "Dataframe",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:link_ccm_link",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "link_ccm_link"
+      },
+      "pipeline": "nick-bahier/p17_koijen_levy_2026",
+      "name": "CRSP/Compustat merged link",
+      "description": "Link between Compustat gvkey and CRSP permno.",
+      "location": {
+        "kind": "file",
+        "path": "_data/link_ccm_link.parquet",
+        "modified_at": "2026-12-08T05:52:24Z"
+      },
+      "content_hash": "sha256:f68239d3f30fc8669848f61f40bb2758c721150912b1460bef2d02404d3b6f84",
+      "size_bytes": 1356099,
+      "glimpse": "Rows: 92711\nColumns: 9\n$ gvkey     <str> '001000', '001000', '001000', '001001', '001001'\n$ linkprim  <str> 'C', 'P', 'P', 'C', 'P'\n$ liid      <str> '00X', '01', '01', '00X', '01'\n$ linktype  <str> 'NU', 'NU', 'LU', 'NU', 'LU'\n$ lpermno   <f64> null, null, 25881.0, null, 10015.0\n$ lpermco   <f64> null, null, 23369.0, null, 6398.0\n$ usedflag  <f64> -1.0, -1.0, 1.0, -1.0, 1.0\n$ linkdt    <str> '1961-01-01', '1970-09-30', '1970-11-13', '1978-01-01', '1983-09-20'\n$ linkenddt <str> '1970-09-29', '1970-11-12', '1978-06-30', '1983-09-19', '1986-07-31'\n\n",
+      "last_dates": {
+        "min": "N/A",
+        "max": "N/A"
+      },
+      "row_count": 92711,
+      "columns": [
+        {
+          "name": "gvkey",
+          "dtype": "string"
+        },
+        {
+          "name": "linkprim",
+          "dtype": "string"
+        },
+        {
+          "name": "liid",
+          "dtype": "string"
+        },
+        {
+          "name": "linktype",
+          "dtype": "string"
+        },
+        {
+          "name": "lpermno",
+          "dtype": "float64"
+        },
+        {
+          "name": "lpermco",
+          "dtype": "float64"
+        },
+        {
+          "name": "usedflag",
+          "dtype": "float64"
+        },
+        {
+          "name": "linkdt",
+          "dtype": "string"
+        },
+        {
+          "name": "linkenddt",
+          "dtype": "string"
+        }
+      ],
+      "license": "Licensed via the university's WRDS subscription; raw and derived data are not committed or redistributed.",
+      "providers": [
+        "WRDS"
+      ],
+      "pull_method": "src/pull_links.py, WRDS SQL query",
+      "sources": [
+        "CRSP/Compustat Merged (crsp.ccmxpf_linktable)"
+      ],
+      "docs": {
+        "text": "Raw table. Only link types LC and LU are used, preferring primary links.",
+        "content_hash": "sha256:4ae521276a50486c4d7f9d3eb8ab9cbf9f6eaf9d8371d99b4036f42c4450ed1a"
+      }
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:link_ccm_link#gvkey",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "link_ccm_link",
+        "part": "gvkey"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:link_ccm_link",
+      "column": "gvkey",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:link_ccm_link#linkprim",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "link_ccm_link",
+        "part": "linkprim"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:link_ccm_link",
+      "column": "linkprim",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:link_ccm_link#liid",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "link_ccm_link",
+        "part": "liid"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:link_ccm_link",
+      "column": "liid",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:link_ccm_link#linktype",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "link_ccm_link",
+        "part": "linktype"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:link_ccm_link",
+      "column": "linktype",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:link_ccm_link#lpermno",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "link_ccm_link",
+        "part": "lpermno"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:link_ccm_link",
+      "column": "lpermno",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:link_ccm_link#lpermco",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "link_ccm_link",
+        "part": "lpermco"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:link_ccm_link",
+      "column": "lpermco",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:link_ccm_link#usedflag",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "link_ccm_link",
+        "part": "usedflag"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:link_ccm_link",
+      "column": "usedflag",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:link_ccm_link#linkdt",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "link_ccm_link",
+        "part": "linkdt"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:link_ccm_link",
+      "column": "linkdt",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:link_ccm_link#linkenddt",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "link_ccm_link",
+        "part": "linkenddt"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:link_ccm_link",
+      "column": "linkenddt",
+      "declared": false
+    },
+    {
+      "kind": "Dataframe",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:link_ciq_gvkey",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "link_ciq_gvkey"
+      },
+      "pipeline": "nick-bahier/p17_koijen_levy_2026",
+      "name": "Capital IQ to gvkey link",
+      "description": "Link between Capital IQ companyid and Compustat gvkey, with validity dates.",
+      "location": {
+        "kind": "file",
+        "path": "_data/link_ciq_gvkey.parquet",
+        "modified_at": "2026-12-08T05:52:24Z"
+      },
+      "content_hash": "sha256:7593c93b0c806f57e9efb63f2eaf9080dd7bbeadf2b0444ce08b9d498b922b2f",
+      "size_bytes": 4757218,
+      "glimpse": "Rows: 145992\nColumns: 6\n$ companyid   <f64> 18507.0, 18511.0, 18527.0, 18671.0, 18711.0\n$ gvkey       <str> '235716', '210835', '210418', '029751', '028349'\n$ companyname <str> '2M Invest A/S', '3i Group plc', 'ABB Ltd', 'Albemarle Corporation', 'The Allstate Corporation'\n$ startdate   <str> null, null, null, null, null\n$ enddate     <str> null, null, null, null, null\n$ primaryflag <i64> 1, 1, 1, 1, 1\n\n",
+      "last_dates": {
+        "min": "N/A",
+        "max": "N/A"
+      },
+      "row_count": 145992,
+      "columns": [
+        {
+          "name": "companyid",
+          "dtype": "float64"
+        },
+        {
+          "name": "gvkey",
+          "dtype": "string"
+        },
+        {
+          "name": "companyname",
+          "dtype": "string"
+        },
+        {
+          "name": "startdate",
+          "dtype": "string"
+        },
+        {
+          "name": "enddate",
+          "dtype": "string"
+        },
+        {
+          "name": "primaryflag",
+          "dtype": "int64"
+        }
+      ],
+      "license": "Licensed via the university's WRDS subscription; raw and derived data are not committed or redistributed.",
+      "providers": [
+        "WRDS"
+      ],
+      "pull_method": "src/pull_links.py, WRDS SQL query",
+      "sources": [
+        "Capital IQ (ciq_common.wrds_gvkey)"
+      ],
+      "docs": {
+        "text": "Raw table.",
+        "content_hash": "sha256:4563020350c3045b8ea849d29a14984a241e0b79a3c9d5500a711f821d944042"
+      }
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:link_ciq_gvkey#companyid",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "link_ciq_gvkey",
+        "part": "companyid"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:link_ciq_gvkey",
+      "column": "companyid",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:link_ciq_gvkey#gvkey",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "link_ciq_gvkey",
+        "part": "gvkey"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:link_ciq_gvkey",
+      "column": "gvkey",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:link_ciq_gvkey#companyname",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "link_ciq_gvkey",
+        "part": "companyname"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:link_ciq_gvkey",
+      "column": "companyname",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:link_ciq_gvkey#startdate",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "link_ciq_gvkey",
+        "part": "startdate"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:link_ciq_gvkey",
+      "column": "startdate",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:link_ciq_gvkey#enddate",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "link_ciq_gvkey",
+        "part": "enddate"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:link_ciq_gvkey",
+      "column": "enddate",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:link_ciq_gvkey#primaryflag",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "link_ciq_gvkey",
+        "part": "primaryflag"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:link_ciq_gvkey",
+      "column": "primaryflag",
+      "declared": false
+    },
+    {
+      "kind": "Dataframe",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:link_ibes_crsp_link",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "link_ibes_crsp_link"
+      },
+      "pipeline": "nick-bahier/p17_koijen_levy_2026",
+      "name": "I/B/E/S to CRSP link",
+      "description": "WRDS link between I/B/E/S tickers and CRSP permno, with validity dates and a match score.",
+      "location": {
+        "kind": "file",
+        "path": "_data/link_ibes_crsp_link.parquet",
+        "modified_at": "2026-12-08T05:52:24Z"
+      },
+      "content_hash": "sha256:865bf84a8372689e8603d72d6c0a0c3b90ae1f331dfe46c6e5165add2c90d7f1",
+      "size_bytes": 777993,
+      "glimpse": "Rows: 37662\nColumns: 6\n$ ticker <str> '0000', '0001', '0001', '0004', '000R'\n$ permno <i64> 14471, 14392, null, 14418, 14378\n$ ncusip <str> '87482X10', '26878510', null, '02504D10', '14163310'\n$ sdate  <str> '2014-02-20', '2014-02-20', '2019-06-20', '2014-02-20', '2014-02-20'\n$ edate  <str> '2016-08-31', '2019-05-22', '2023-12-31', '2018-08-24', '2020-02-10'\n$ score  <f64> 1.0, 1.0, 6.0, 1.0, 1.0\n\n",
+      "last_dates": {
+        "min": "N/A",
+        "max": "N/A"
+      },
+      "row_count": 37662,
+      "columns": [
+        {
+          "name": "ticker",
+          "dtype": "string"
+        },
+        {
+          "name": "permno",
+          "dtype": "int64"
+        },
+        {
+          "name": "ncusip",
+          "dtype": "string"
+        },
+        {
+          "name": "sdate",
+          "dtype": "string"
+        },
+        {
+          "name": "edate",
+          "dtype": "string"
+        },
+        {
+          "name": "score",
+          "dtype": "float64"
+        }
+      ],
+      "license": "Licensed via the university's WRDS subscription; raw and derived data are not committed or redistributed.",
+      "providers": [
+        "WRDS"
+      ],
+      "pull_method": "src/pull_links.py, WRDS SQL query",
+      "sources": [
+        "WRDS (wrdsapps.ibcrsphist)"
+      ],
+      "docs": {
+        "text": "Raw table. Links still active at the table's refresh end on that date and are treated as open-ended in clean_events.py.",
+        "content_hash": "sha256:d4a627cdedf02f2f6bf1339ddee428542915d3d071d884f4cda4f5c94490a520"
+      }
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:link_ibes_crsp_link#ticker",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "link_ibes_crsp_link",
+        "part": "ticker"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:link_ibes_crsp_link",
+      "column": "ticker",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:link_ibes_crsp_link#permno",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "link_ibes_crsp_link",
+        "part": "permno"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:link_ibes_crsp_link",
+      "column": "permno",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:link_ibes_crsp_link#ncusip",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "link_ibes_crsp_link",
+        "part": "ncusip"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:link_ibes_crsp_link",
+      "column": "ncusip",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:link_ibes_crsp_link#sdate",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "link_ibes_crsp_link",
+        "part": "sdate"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:link_ibes_crsp_link",
+      "column": "sdate",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:link_ibes_crsp_link#edate",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "link_ibes_crsp_link",
+        "part": "edate"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:link_ibes_crsp_link",
+      "column": "edate",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:link_ibes_crsp_link#score",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "link_ibes_crsp_link",
+        "part": "score"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:link_ibes_crsp_link",
+      "column": "score",
+      "declared": false
+    },
+    {
+      "kind": "Dataframe",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:live_prices",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "live_prices"
+      },
+      "pipeline": "nick-bahier/p17_koijen_levy_2026",
+      "name": "Live daily prices (2026Q3)",
+      "description": "Yahoo Finance daily bars for firms announcing in the 2026Q3 update season, in the CRSP layout.",
+      "location": {
+        "kind": "file",
+        "path": "_data/live_prices.parquet",
+        "modified_at": "2026-12-08T05:54:02Z"
+      },
+      "content_hash": "sha256:988bfd1229d5879b6759e48b117bfef023b2b0440fa213d5c7a3724572e741f0",
+      "size_bytes": 9738298,
+      "glimpse": "Rows: 738359\nColumns: 6\n$ permno           <i64> 10026, 10026, 10026, 10026, 10026\n$ date    <datetime[ns]> 2025-12-01 00:00:00, 2025-12-02 00:00:00, 2025-12-03 00:00:00, 2025-12-04 00:00:00, 2025-12-05 00:00:00\n$ openprc          <f64> 92.1500015258789, 93.54000091552734, 91.6699981689453, 91.86000061035156, 90.7799987792969\n$ prc              <f64> 94.0299987792969, 91.63999938964844, 92.45999908447266, 91.1999969482422, 90.9700012207031\n$ ret              <f64> null, -0.02541742390780255, 0.00894798665975527, -0.013627501583561519, -0.002521859096065948\n$ symbol           <str> 'JJSF', 'JJSF', 'JJSF', 'JJSF', 'JJSF'\n\n",
+      "last_dates": {
+        "min": "2026-10-21 00:00:00",
+        "max": "2026-10-21 00:00:00"
+      },
+      "row_count": 738359,
+      "columns": [
+        {
+          "name": "permno",
+          "dtype": "int64"
+        },
+        {
+          "name": "date",
+          "dtype": "datetime[ns]"
+        },
+        {
+          "name": "openprc",
+          "dtype": "float64"
+        },
+        {
+          "name": "prc",
+          "dtype": "float64"
+        },
+        {
+          "name": "ret",
+          "dtype": "float64"
+        },
+        {
+          "name": "symbol",
+          "dtype": "string"
+        }
+      ],
+      "date_range": {
+        "first": "2025-12-01T00:00:00",
+        "last": "2026-10-21T00:00:00"
+      },
+      "date_col": "date",
+      "license": "Free data for research use; not committed or redistributed.",
+      "providers": [
+        "Yahoo Finance"
+      ],
+      "pull_method": "src/pull_live_prices.py, yfinance download",
+      "sources": [
+        "Yahoo Finance via yfinance"
+      ],
+      "docs": {
+        "text": "Used only on security-days that CRSP has not released. ret is the change in the adjusted close; prc and openprc are split-adjusted. The wrds tests compare it with CRSP on shared days.",
+        "content_hash": "sha256:02dc806b3574f8b5bd52521dea292dc0c3c8830f3440bc1a4b7b7b1bb52515de"
+      }
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:live_prices#permno",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "live_prices",
+        "part": "permno"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:live_prices",
+      "column": "permno",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:live_prices#openprc",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "live_prices",
+        "part": "openprc"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:live_prices",
+      "column": "openprc",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:live_prices#prc",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "live_prices",
+        "part": "prc"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:live_prices",
+      "column": "prc",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:live_prices#ret",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "live_prices",
+        "part": "ret"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:live_prices",
+      "column": "ret",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:live_prices#symbol",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "live_prices",
+        "part": "symbol"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:live_prices",
+      "column": "symbol",
+      "declared": false
+    },
+    {
+      "kind": "Dataframe",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:live_vti_daily",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "live_vti_daily"
+      },
+      "pipeline": "nick-bahier/p17_koijen_levy_2026",
+      "name": "Live market proxy (VTI) daily (2026Q3)",
+      "description": "Yahoo Finance daily bars for VTI in the CRSP layout, used where CRSP has not released the days yet.",
+      "location": {
+        "kind": "file",
+        "path": "_data/live_vti_daily.parquet",
+        "modified_at": "2026-12-08T05:54:02Z"
+      },
+      "content_hash": "sha256:32ffc3b2093ac0af8a7fb7fad99dae88a144eb50432bbd2cee7b3f5f2c3fa3dd",
+      "size_bytes": 11193,
+      "glimpse": "Rows: 224\nColumns: 6\n$ permno           <i64> 0, 0, 0, 0, 0\n$ date    <datetime[ns]> 2025-12-01 00:00:00, 2025-12-02 00:00:00, 2025-12-03 00:00:00, 2025-12-04 00:00:00, 2025-12-05 00:00:00\n$ openprc          <f64> 333.959991455078, 335.6499938964844, 334.760009765625, 337.239990234375, 337.57000732421875\n$ prc              <f64> 334.6600036621094, 335.05999755859375, 336.55999755859375, 337.0899963378906, 337.55999755859375\n$ ret              <f64> null, 0.0011952216956856443, 0.004476799763875716, 0.0015746665228648649, 0.0013942778113418264\n$ symbol           <str> 'VTI', 'VTI', 'VTI', 'VTI', 'VTI'\n\n",
+      "last_dates": {
+        "min": "2026-10-21 00:00:00",
+        "max": "2026-10-21 00:00:00"
+      },
+      "row_count": 224,
+      "columns": [
+        {
+          "name": "permno",
+          "dtype": "int64"
+        },
+        {
+          "name": "date",
+          "dtype": "datetime[ns]"
+        },
+        {
+          "name": "openprc",
+          "dtype": "float64"
+        },
+        {
+          "name": "prc",
+          "dtype": "float64"
+        },
+        {
+          "name": "ret",
+          "dtype": "float64"
+        },
+        {
+          "name": "symbol",
+          "dtype": "string"
+        }
+      ],
+      "date_range": {
+        "first": "2025-12-01T00:00:00",
+        "last": "2026-10-21T00:00:00"
+      },
+      "date_col": "date",
+      "license": "Free data for research use; not committed or redistributed.",
+      "providers": [
+        "Yahoo Finance"
+      ],
+      "pull_method": "src/pull_live_prices.py, yfinance download",
+      "sources": [
+        "Yahoo Finance via yfinance"
+      ],
+      "docs": {
+        "text": "ret is the change in the adjusted close. Used only on days that CRSP has not released.",
+        "content_hash": "sha256:4dbb56c2c12445a0693c6fd982bad5690ce9d7cf2406934bcf73ed861330306b"
+      }
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:live_vti_daily#permno",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "live_vti_daily",
+        "part": "permno"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:live_vti_daily",
+      "column": "permno",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:live_vti_daily#openprc",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "live_vti_daily",
+        "part": "openprc"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:live_vti_daily",
+      "column": "openprc",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:live_vti_daily#prc",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "live_vti_daily",
+        "part": "prc"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:live_vti_daily",
+      "column": "prc",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:live_vti_daily#ret",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "live_vti_daily",
+        "part": "ret"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:live_vti_daily",
+      "column": "ret",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:live_vti_daily#symbol",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "live_vti_daily",
+        "part": "symbol"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:live_vti_daily",
+      "column": "symbol",
+      "declared": false
+    },
+    {
+      "kind": "Dataframe",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:lm_scores",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "lm_scores"
+      },
+      "pipeline": "nick-bahier/p17_koijen_levy_2026",
+      "name": "Earnings call sentiment",
+      "description": "Net positive word share among positive and negative words in each full call, its prepared remarks, and its Q&A.",
+      "location": {
+        "kind": "file",
+        "path": "_data/lm_scores.parquet",
+        "modified_at": "2026-12-08T05:56:42Z"
+      },
+      "content_hash": "sha256:9d17343b93d5692a557280797e8f7613d8472f755576a44a71a575d7c92ad496",
+      "size_bytes": 117089,
+      "glimpse": "Rows: 5373\nColumns: 4\n$ event_id <str> '85272_20250831', '69796_20250831', '52090_20250831', '16710_20250831', '91858_20250831'\n$ full     <f64> 0.3259668508287293, -0.11363636363636363, 0.613382899628253, 0.642857142857143, 0.2483221476510067\n$ prepared <f64> 0.6285714285714286, 0.5, 0.8072289156626506, 0.772151898734177, 0.38596491228070173\n$ qa       <f64> 0.14545454545454545, -0.12280701754385964, 0.3137254901960784, 0.5, 0.16939890710382513\n\n",
+      "last_dates": {
+        "min": "N/A",
+        "max": "N/A"
+      },
+      "row_count": 5373,
+      "columns": [
+        {
+          "name": "event_id",
+          "dtype": "string"
+        },
+        {
+          "name": "full",
+          "dtype": "float64"
+        },
+        {
+          "name": "prepared",
+          "dtype": "float64"
+        },
+        {
+          "name": "qa",
+          "dtype": "float64"
+        }
+      ],
+      "sources": [
+        "clean_events",
+        "Capital IQ transcripts",
+        "Loughran–McDonald master dictionary (1993–2025)"
+      ],
+      "docs": {
+        "text": "One row per earnings event. A score is missing when the section has no positive or negative dictionary words.",
+        "content_hash": "sha256:04e3562b5ab3e7fa76a420ddfa0a4351b9fdf131cba08cbe78c119056653ae0b"
+      }
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:lm_scores#event_id",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "lm_scores",
+        "part": "event_id"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:lm_scores",
+      "column": "event_id",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:lm_scores#full",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "lm_scores",
+        "part": "full"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:lm_scores",
+      "column": "full",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:lm_scores#prepared",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "lm_scores",
+        "part": "prepared"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:lm_scores",
+      "column": "prepared",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:lm_scores#qa",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "dataframe",
+        "name": "lm_scores",
+        "part": "qa"
+      },
+      "dataframe": "nick-bahier/p17_koijen_levy_2026:lm_scores",
+      "column": "qa",
+      "declared": false
+    },
+    {
+      "kind": "Chart",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:chart/coverage_by_week",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "chart",
+        "name": "coverage_by_week"
+      },
+      "pipeline": "nick-bahier/p17_koijen_levy_2026",
+      "name": "Coverage through time",
+      "description": "Announcements per week at each linking step, for both seasons, to show where coverage drops and where the data ends.",
+      "location": {
+        "kind": "file",
+        "path": "./_output/coverage_by_week.html",
+        "modified_at": "2026-12-08T05:55:23Z"
+      },
+      "content_hash": "sha256:fea35dfa95f415f9504257f2dfa9e06a29df56a59707a8a370efd5810e282c07",
+      "size_bytes": 4831110,
+      "inputs": [
+        "nick-bahier/p17_koijen_levy_2026:clean_events_funnel"
+      ],
+      "docs": {
+        "text": "Weekly counts of I/B/E/S announcements that have a consensus, a CRSP permno and a Capital IQ earnings call. The Capital IQ line sits below the others because many firms hold no call, and every line stops where the source data ends (I/B/E/S on 2026-08-20).",
+        "content_hash": "sha256:217d39a37d63fe2d214f402ae003a72426019867d5243745c66f122b86b6ba4f"
+      }
+    },
+    {
+      "kind": "Chart",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:chart/extension_r2_by_week",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "chart",
+        "name": "extension_r2_by_week"
+      },
+      "pipeline": "nick-bahier/p17_koijen_levy_2026",
+      "name": "Overnight and intraday R² through the season",
+      "description": "How much of each return leg the earnings surprise and the models explain as the season's reporting weeks come in.",
+      "location": {
+        "kind": "file",
+        "path": "./_output/extension_r2_by_week.html",
+        "modified_at": "2026-12-09T03:16:19Z"
+      },
+      "content_hash": "sha256:0556879e5f3d167bed16cc63a46120746e311d63dc43076b2874af057ae70ae9",
+      "size_bytes": 40782,
+      "inputs": [
+        "nick-bahier/p17_koijen_levy_2026:extension_r2_by_week"
+      ],
+      "tags": [
+        "Extension",
+        "Overnight",
+        "Intraday"
+      ],
+      "docs": {
+        "text": "One panel per season, one line per return leg, with 99% bootstrap intervals. If a signal explains the overnight return but not the intraday one, the market has priced the call by the open, and a reader who trades after the open gains little from it.",
+        "content_hash": "sha256:dd6d4a6500e2dd88933c16cbdfb44395c0c42957926fbe5cb6d498578cf8187c"
+      }
+    },
+    {
+      "kind": "Notebook",
+      "version": "chartbook/v1",
+      "id": "nick-bahier/p17_koijen_levy_2026:notebook/clean_events_tour",
+      "ref": {
+        "scope": "nick-bahier",
+        "pipeline": "p17_koijen_levy_2026",
+        "kind": "notebook",
+        "name": "clean_events_tour"
+      },
+      "pipeline": "nick-bahier/p17_koijen_levy_2026",
+      "name": "01. A Tour of the Cleaned Earnings Events",
+      "description": "A tour of the cleaned earnings events: how an announcement becomes an event, what each filter removes, and how quickly transcripts arrive.",
+      "location": {
+        "kind": "file",
+        "path": "_output/01_clean_events_tour.ipynb",
+        "modified_at": "2026-12-08T05:55:30Z"
+      },
+      "content_hash": "sha256:5f329d55973d52bf4d86ec928a8422be0a8bd8b63a2956a55b68b7ad5a8cefc2",
+      "size_bytes": 42395
+    }
+  ]
+}
