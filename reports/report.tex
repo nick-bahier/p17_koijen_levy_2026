@@ -36,5 +36,13 @@ Our second extension tests whether a dictionary score explains returns beyond th
 
 \section*{Results}
 \input{findings}
+
+\section*{How the project went}
+\textbf{What worked.} The paper's central result replicates: each model's prediction adds to the earnings surprise, so the two signals are complementary, and the stronger model explains more of the ranked return than the surprise does. The complementarity held up in the 2026 update, run with the same frozen prompts and models. The whole pipeline, from the WRDS pulls to this report and the project site, runs with one \texttt{doit} command from a clean clone, and every model prediction is read from a committed log rather than requested again, so a rebuild makes no model calls and the 2025Q4 tables come out the same each time.
+
+\textbf{Where it was hard.} Four sources of friction shaped the project. The paper's Gemini model closed to new users, so we used its successor in the same price tier. Our CRSP extract ends in December 2025, so the 2026 prices come from Yahoo Finance, whose coverage changes slightly from one download to the next. I/B/E/S on WRDS ends in August 2026, which made July and August 2026 the most recent season with both consensus forecasts and transcripts. And transcripts reach WRDS weeks after the call, so the update could not be run live, as the paper's benchmark is. Our sample is also larger than the paper's, because our sources cover more small firms than the paper's real-time feed; the data validation exhibits show where the two samples part.
+
+\textbf{Data sources.} Capital IQ transcripts and call times, I/B/E/S consensus and actual earnings, CRSP daily prices and the VTI benchmark, Compustat industry codes and quarterly earnings, the WRDS identifier links, Yahoo Finance for 2026 prices, and the Loughran--McDonald dictionary.
+
 \input{exhibits}
 \end{document}

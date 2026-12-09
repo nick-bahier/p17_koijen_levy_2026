@@ -37,6 +37,7 @@ def input_times():
                                output / "table1_scorecard_cells_2025Q4.csv",
                                output / "regression_results.parquet",
                                output / "2026Q3" / "regression_results.parquet",
+                               output / "extension_legs_table2_2025Q4.csv",
                                data / "predictions.parquet", data / "summary_lengths.parquet",
                                data / "ciq_transcripts.parquet"]
     return {str(path): path.stat().st_mtime_ns for path in paths if path.is_file()}
@@ -258,6 +259,47 @@ def optimization_text(table6, season):
     return text
 
 
+def extension_text(legs):
+    """The extension in words: where each system's R² sits once the return is split in legs."""
+    fits = legs[legs.half == "all"].set_index(["calls", "return", "signals"])
+    if ("all calls", "overnight", "surprise_pct") not in fits.index:
+        return ""
+
+    def r2(calls, leg, signals):
+        return fits.loc[(calls, leg, signals), "r2"]
+
+    n = int(fits.loc[("all calls", "overnight", "surprise_pct"), "n"])
+    models = "; ".join(
+        f"{_pct(r2('all calls', 'overnight', m + '_full'))} percent overnight and "
+        f"{_pct(r2('all calls', 'intraday', m + '_full'))} intraday for {name}, "
+        f"{_pct(r2('all calls', 'overnight', m + '_full + surprise_pct'))} and "
+        f"{_pct(r2('all calls', 'intraday', m + '_full + surprise_pct'))} with the surprise"
+        for m, name in MODEL_NAMES.items())
+    text = (f"Splitting the 2025Q4 return into legs (the extension), on the same {n:,} calls "
+            f"the full-transcript prediction explains {models}. The surprise alone explains "
+            f"{_pct(r2('all calls', 'overnight', 'surprise_pct'))} percent overnight and "
+            f"{_pct(r2('all calls', 'intraday', 'surprise_pct'))} intraday. What the models "
+            "explain is therefore priced by the open, so a reader who can trade only after the "
+            "open gains little from it.")
+    during = ("during trading hours", "intraday", "gemini_full")
+    if during in fits.index:
+        row = fits.loc[during]
+        text += (f" For the {int(row.n):,} calls held during trading hours, when the open comes "
+                 f"before the call, {MODEL_NAMES['gemini']} explains {_pct(row.r2)} percent of the "
+                 f"intraday return, with a 99 percent interval of {_pct(row.r2_lo)} to "
+                 f"{_pct(row.r2_hi)}.")
+    drift = fits.xs(("all calls", "5-day drift"), level=["calls", "return"])["r2"]
+    text += (f" No system explains more than {_pct(drift.max())} percent of the drift over the "
+             "five trading days after the event day.")
+    return text
+
+
+def extension_findings(output):
+    """The extension's main table in words, when the pipeline has built it."""
+    path = output / "extension_legs_table2_2025Q4.csv"
+    return extension_text(pd.read_csv(path)) if path.exists() else ""
+
+
 def split_findings(output):
     """Part 4 results in words: Tables 5 and 6 for the replication and the update."""
     lines = []
@@ -319,8 +361,12 @@ def exhibit_text(path):
             caption = f"{season}, Table {name[-1]} sample. Compare call tone, earnings surprise and model predictions on events with tone scores for all three sections. The table gives the matched sample size."
         else:
             caption = {
-                "table5": "Compare early and late calls using each model's own summaries.",
-                "table6": "Compare the baseline and optimized prompts on the same late calls.",
+                "table5": ("Early against late calls, each model reading its own summaries. "
+                           "A model whose edge came from what it already knew would explain "
+                           "less on late calls; the results paragraph says whether ours do."),
+                "table6": ("The baseline prompt against the two prompts optimized on early "
+                           "calls, scored on the same late calls. Where the intervals overlap, "
+                           "the prompts cannot be told apart at this sample size."),
             }.get(name, name.replace("_", " ").capitalize())
             caption = f"{season}. {caption}"
         text = r"\begin{table}[htbp]\centering\caption{" + caption + "}\n" + text + r"\end{table}"
@@ -339,7 +385,7 @@ def build():
         (folder / "sample.tex").write_text(sample_summary(data / "clean_events.parquet", data / "lm_scores.parquet"))
         (folder / "findings.tex").write_text(
             "\n\n".join(t for t in (findings(output), model_findings(output, data),
-                                    split_findings(output)) if t))
+                                    split_findings(output), extension_findings(output)) if t))
         (folder / "exhibits.tex").write_text("\n".join(exhibit_text(path) for path in exhibits(output)))
         subprocess.run(["latexmk", "-pdf", "-halt-on-error", "-interaction=nonstopmode",
                         f"-outdir={tmp}", str(source)], check=True,

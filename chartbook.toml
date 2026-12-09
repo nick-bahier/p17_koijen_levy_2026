@@ -4,6 +4,8 @@ description = "Replication and extension of Koijen and Levy (2026), Assessing th
 maintainer = "Ujan Banerjee, Apollinaire Abi, Nicolas Bahier, Marco Sukhatme"
 contributors = ["Ujan Banerjee", "Apollinaire Abi", "Nicolas Bahier", "Marco Sukhatme"]
 os_compatibility = ["Windows", "Linux", "macOS"]
+# Without this, ChartBook links each page to the local docs/ folder of whoever built it.
+site_url = "https://nick-bahier.github.io/p17_koijen_levy_2026/"
 requires_chartbook = ">=0.4.0"
 
 [scripts]
