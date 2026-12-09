@@ -185,9 +185,10 @@ interval; the short version is:
   alone explains less than the surprise, unlike in the paper. Most R² values
   lie inside the paper's 99 percent intervals; the misses are recorded as expected failures
   in `src/test_replication_tables23.py`.
-- **Tables 5 and 6.** All values lie inside the paper's intervals, but the prompts optimized
-  with GEPA do not beat our baseline prompt, and in both the paper and ours the baseline and
-  optimized intervals overlap.
+- **Tables 5 and 6.** All 2025Q4 values lie inside the paper's intervals, but the prompts
+  optimized with GEPA do not beat our baseline prompt on the late 2025Q4 calls. Applied
+  unchanged to 2026Q3 they do beat it. In every case the optimized values lie inside the
+  baseline's 99 percent interval, as they do in the paper.
 - **Update (2026Q3).** The complementarity held up in July and August 2026, with the same
   frozen prompts and models.
 - **Extension.** Almost all of what the surprise and the models explain is in the overnight
