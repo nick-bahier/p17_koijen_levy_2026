@@ -28,7 +28,9 @@ from pathlib import Path
 import pandas as pd
 
 # The notebook runs from different folders (src, _output, repo root): find the repo root.
-root = next(p for p in [Path.cwd(), *Path.cwd().parents] if (p / "src" / "settings.py").exists())
+root = next(
+    p for p in [Path.cwd(), *Path.cwd().parents] if (p / "src" / "settings.py").exists()
+)
 sys.path.insert(0, str(root / "src"))
 
 from clean_events import FUNNEL_FILE, OUTPUT_FILE
