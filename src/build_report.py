@@ -365,8 +365,7 @@ def exhibit_text(path):
                            "A model whose edge came from what it already knew would explain "
                            "less on late calls; the results paragraph says whether ours do."),
                 "table6": ("The baseline prompt against the two prompts optimized on early "
-                           "calls, scored on the same late calls. Where the intervals overlap, "
-                           "the prompts cannot be told apart at this sample size."),
+                           "calls, scored on the same late calls."),
             }.get(name, name.replace("_", " ").capitalize())
             caption = f"{season}. {caption}"
         text = r"\begin{table}[htbp]\centering\caption{" + caption + "}\n" + text + r"\end{table}"
